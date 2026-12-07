@@ -13,10 +13,12 @@ interface ProjectCardProps {
 export default function ProjectCard({ project, index }: ProjectCardProps) {
   return (
     <motion.article
-      initial={{ opacity: 0, y: 12 }}
-      animate={{ opacity: 1, y: 0 }}
-      transition={{ duration: 0.45, delay: index * 0.06 }}
-      className="group flex flex-col md:flex-row overflow-hidden rounded-xl border border-border/80 bg-background/55 backdrop-blur-lg shadow-sm transition-all duration-200 hover:-translate-y-0.5 hover:border-foreground/25 hover:shadow-md"
+      initial={{ opacity: 0, y: 16 }}
+      whileInView={{ opacity: 1, y: 0 }}
+      viewport={{ once: true, amount: 0.15 }}
+      whileHover={{ scale: 1.015, y: -3 }}
+      transition={{ duration: 0.4, delay: index * 0.05, ease: [0.22, 1, 0.36, 1] }}
+      className="group flex flex-col md:flex-row overflow-hidden rounded-xl border border-border/80 bg-background/55 backdrop-blur-lg shadow-sm transition-colors duration-200 hover:border-foreground/25 hover:shadow-lg"
     >
       <Link
         href={project.url}

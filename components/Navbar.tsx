@@ -18,7 +18,8 @@ export default function Navbar() {
       setIsScrolled(window.scrollY > 50);
     };
 
-    window.addEventListener("scroll", handleScroll);
+    handleScroll();
+    window.addEventListener("scroll", handleScroll, { passive: true });
     return () => window.removeEventListener("scroll", handleScroll);
   }, []);
 
@@ -28,74 +29,77 @@ export default function Navbar() {
 
   return (
     <>
-      <motion.div
-        initial={{ y: 0, opacity: 0 }}
-        animate={{ y: 0, opacity: 1 }}
-        transition={{ duration: 0.6, ease: "easeInOut" }}
-        className={`fixed left-0 right-0 flex justify-center z-40 transition-all duration-300 mx-auto ${isScrolled
-            ? `top-0 px-6 py-3.5 bg-background/80 backdrop-blur-md border-b border-border/60 ${isOpen ? "shadow-none" : "shadow-sm"} rounded-none`
-            : `top-3 max-w-5xl px-6 py-3.5 bg-background/75 backdrop-blur-md border border-border/50 ${isOpen ? "shadow-none" : "shadow-md"} rounded-xl`
+      <div className="fixed top-0 left-0 right-0 z-40 flex justify-center pointer-events-none">
+        <motion.nav
+          initial={{ opacity: 0, y: -12 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.5, ease: [0.22, 1, 0.36, 1] }}
+          className={`pointer-events-auto flex w-full justify-center bg-background/80 backdrop-blur-md border transition-all duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] ${
+            isScrolled
+              ? `mt-0 mx-0 max-w-[2400px] rounded-none px-8 py-4 border-x-0 border-t-0 border-border/60 ${isOpen ? "shadow-none" : "shadow-md"}`
+              : `mt-3 mx-4 max-w-[1024px] rounded-xl px-6 py-3.5 border-border/50 ${isOpen ? "shadow-none" : "shadow-lg"}`
           }`}
-      >
-        <div className="flex justify-between items-center w-full max-w-6xl mx-auto">
-          <motion.div
-            initial={{ opacity: 0, x: -20 }}
-            animate={{ opacity: 1, x: 0 }}
-            transition={{ duration: 0.5 }}
-          >
-            <Link
-              href="/"
-              className="text-base font-semibold text-foreground shining-text tracking-wide"
+        >
+          <div className="flex justify-between items-center w-full max-w-6xl mx-auto">
+            <motion.div
+              initial={{ opacity: 0, x: -20 }}
+              animate={{ opacity: 1, x: 0 }}
+              transition={{ duration: 0.5 }}
             >
-              Starfield
-            </Link>
-          </motion.div>
+              <Link
+                href="/"
+                className="text-base font-semibold text-foreground shining-text tracking-wide"
+              >
+                Starfield
+              </Link>
+            </motion.div>
 
-          <motion.div
-            className="hidden md:flex items-center space-x-6"
-            initial={{ opacity: 0, y: -10 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.5, delay: 0.15 }}
-          >
-            {navItemsWithHome.map((item) => {
-              const isActive = pathname === item.path;
-              return (
-                <Link
-                  key={item.name}
-                  href={item.path}
-                  className={`transition-colors text-sm font-medium ${
-                    isActive
-                      ? "text-foreground underline underline-offset-4"
-                      : "text-muted-foreground hover:text-foreground"
-                  }`}
-                >
-                  {item.name}
-                </Link>
-              );
-            })}
-          </motion.div>
-
-          <motion.div
-            className="flex items-center gap-4"
-            initial={{ opacity: 0, x: 20 }}
-            animate={{ opacity: 1, x: 0 }}
-            transition={{ duration: 0.5, delay: 0.3 }}
-          >
-            <ModeToggle />
-            <button
-              onClick={handleToggleMenu}
-              className="md:hidden"
-              aria-label={isOpen ? "Close menu" : "Open menu"}
+            <motion.div
+              className="hidden md:flex items-center space-x-6"
+              initial={{ opacity: 0, y: -10 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.5, delay: 0.15 }}
             >
-              {isOpen ? (
-                <X className="h-6 w-6 text-foreground" />
-              ) : (
-                <Menu className="h-6 w-6 text-foreground" />
-              )}
-            </button>
-          </motion.div>
-        </div>
-      </motion.div>
+              {navItemsWithHome.map((item) => {
+                const isActive = pathname === item.path;
+                return (
+                  <Link
+                    key={item.name}
+                    href={item.path}
+                    className={`transition-colors text-sm font-medium ${
+                      isActive
+                        ? "text-foreground underline underline-offset-4"
+                        : "text-muted-foreground hover:text-foreground"
+                    }`}
+                  >
+                    {item.name}
+                  </Link>
+                );
+              })}
+            </motion.div>
+
+            <motion.div
+              className="flex items-center gap-4"
+              initial={{ opacity: 0, x: 20 }}
+              animate={{ opacity: 1, x: 0 }}
+              transition={{ duration: 0.5, delay: 0.25 }}
+            >
+              <ModeToggle />
+              <button
+                onClick={handleToggleMenu}
+                className="md:hidden"
+                aria-label={isOpen ? "Close menu" : "Open menu"}
+              >
+                {isOpen ? (
+                  <X className="h-6 w-6 text-foreground" />
+                ) : (
+                  <Menu className="h-6 w-6 text-foreground" />
+                )}
+              </button>
+            </motion.div>
+          </div>
+        </motion.nav>
+      </div>
 
       {/* Mobile Menu */}
       <AnimatePresence>
