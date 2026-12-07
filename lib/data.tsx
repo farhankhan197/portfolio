@@ -139,7 +139,7 @@ export const workExperience: WorkExperience[] = [
     company: "Spark Club",
     logo: "/images/spark_club_logo.jpg",
     jobTitle: "Founder",
-    duration: "Apr 2024 - Present",
+    duration: "Apr 2024 - Apr 2026",
     url: "https://chat.whatsapp.com/L1TnMG7ntdw87JRw6vpovO",
   },
 ];
