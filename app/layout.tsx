@@ -1,34 +1,27 @@
 import type { Metadata } from "next";
+import { GeistSans } from "geist/font/sans";
 import { GeistMono } from "geist/font/mono";
 import "./globals.css";
 import { ThemeProvider } from "@/components/theme-provider";
 import StarfieldBackground from "@/components/StarField";
-import ParticleVoid from "@/components/particleVoid";
-import { Canvas } from "@react-three/fiber";
-
-// const geistSans = Geist({
-//   variable: "--font-geist-sans",
-//   subsets: ["latin"],
-// });
-
-// const geistMono = Geist_Mono({
-//   variable: "--font-geist-mono",
-//   subsets: ["latin"],
-// });
 
 export const metadata: Metadata = {
+  metadataBase: new URL("https://farhankhan.site"),
+  alternates: {
+    canonical: "/",
+  },
   title: {
     default: "Farhan Khan | Software Engineer & Full-Stack Developer",
     template: "%s | Farhan Khan",
   },
   description: "Software Engineer at CSIR-CRRI, Technical Advisor at Hillview Global, Full-Stack Developer, and Machine Learning Engineer building high-performance web applications and AI-driven solutions.",
   keywords: ["Full-Stack Developer", "Machine Learning", "React", "Next.js", "Portfolio", "Web Development"],
-  authors: [{ name: "Farhan Khan" }],
+  authors: [{ name: "Farhan Khan", url: "https://farhankhan.site" }],
   creator: "Farhan Khan",
   openGraph: {
     type: "website",
     locale: "en_US",
-    url: "https://farhankhan.vercel.app",
+    url: "https://farhankhan.site",
     title: "Farhan Khan | Software Engineer & Full-Stack Developer",
     description: "Software Engineer at CSIR-CRRI, Technical Advisor at Hillview Global, Full-Stack Developer, and Machine Learning Engineer building high-performance web applications and AI-driven solutions.",
     siteName: "Farhan Khan Portfolio",
@@ -81,9 +74,9 @@ export default function RootLayout({
 }>) {
   return (
     <>
-      <html lang="en" suppressHydrationWarning>
+      <html lang="en" className={`${GeistSans.variable} ${GeistMono.variable}`} suppressHydrationWarning>
         <head />
-        <body className={GeistMono.className}>
+        <body className="font-sans antialiased">
           <a
             href="#main-content"
             className="sr-only focus:not-sr-only focus:absolute focus:top-4 focus:left-4 focus:z-50 focus:px-4 focus:py-2 focus:bg-white focus:text-black focus:rounded"

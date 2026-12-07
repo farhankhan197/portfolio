@@ -6,8 +6,7 @@ import { useTheme } from "next-themes";
 const StarfieldBackground = () => {
   const [mounted, setMounted] = useState(false);
   const canvasRef = useRef<HTMLCanvasElement>(null);
-  const { theme } = useTheme();
-  const [isWarping, setIsWarping] = useState(false);
+  const { resolvedTheme } = useTheme();
   const animationFrameId = useRef<number | null>(null);
 
 
@@ -92,7 +91,7 @@ const StarfieldBackground = () => {
             ctx.moveTo(startPoint.x, startPoint.y);
             ctx.lineTo(endPoint.x, endPoint.y);
             ctx.strokeStyle =
-              theme === "dark"
+              resolvedTheme === "dark"
                 ? `rgba(255, 255, 255, ${opacity})`
                 : `rgba(0, 0, 0, ${opacity})`;
             ctx.lineWidth = radius * 0.8 * (1 - i / this.trail.length);
@@ -103,14 +102,14 @@ const StarfieldBackground = () => {
         ctx.beginPath();
         ctx.arc(screenX, screenY, radius, 0, Math.PI * 2, false);
         ctx.closePath();
-        ctx.fillStyle = theme === "dark" ? "#fff" : "#000";
+        ctx.fillStyle = resolvedTheme === "dark" ? "rgba(255, 255, 255, 0.85)" : "rgba(15, 23, 42, 0.65)";
         ctx.fill();
       }
     }
 
     function setup() {
       if (stars.length === 0) {
-        stars = Array.from({ length: 11 }, () => new Star());
+        stars = Array.from({ length: 75 }, () => new Star());
       } else {
         stars = stars.map((existingStar) => new Star(existingStar));
       }
@@ -136,10 +135,17 @@ const StarfieldBackground = () => {
       const canvas = canvasRef.current;
       if (!canvas) return;
 
-      canvas.width = window.innerWidth;
-      canvas.height = window.innerHeight;
-      canvasWidth = canvas.width;
-      canvasHeight = canvas.height;
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      canvasWidth = window.innerWidth;
+      canvasHeight = window.innerHeight;
+      canvas.width = Math.floor(canvasWidth * dpr);
+      canvas.height = Math.floor(canvasHeight * dpr);
+
+      const ctx = canvas.getContext("2d");
+      if (ctx) {
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      }
+
       centerX = canvasWidth * 0.5;
       centerY = canvasHeight * 0.5;
 
@@ -147,7 +153,6 @@ const StarfieldBackground = () => {
     }
 
     function startWarp() {
-      setIsWarping(true);
       isSlowingDown = false;
       warpFactor = maxWarpFactor;
     }
@@ -165,7 +170,6 @@ const StarfieldBackground = () => {
           requestAnimationFrame(easeOutSlowdown);
         } else {
           warpFactor = 1;
-          setIsWarping(false);
         }
       };
 
@@ -196,7 +200,7 @@ const StarfieldBackground = () => {
         cancelAnimationFrame(animationFrameId.current);
     };
 
-  }, [theme, mounted]);
+  }, [resolvedTheme, mounted]);
 
   useEffect(() => {
     setMounted(true);

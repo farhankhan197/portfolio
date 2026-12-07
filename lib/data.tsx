@@ -1,4 +1,4 @@
-import { Skill, SocialLink, WorkExperience, Project, NavItem, SkillCategory } from "./types";
+import { Skill, SocialLink, WorkExperience, Project, NavItem, SkillCategory, EducationItem } from "./types";
 import GithubIcon from "@/components/GithubIcon";
 import LinkedinIcon from "@/components/LinkedinIcon";
 import TwitterIcon from "@/components/TwitterIcon";
@@ -52,11 +52,25 @@ export const projects: Project[] = [
     techStack: ["Next.js", "C++", "Git"],
   },
   {
+    title: "Alexandria",
+    description: "RAG-based question bank for engineering papers indexing over 19,000 questions.",
+    url: "https://alexandria-vert.vercel.app",
+    image: "/images/alexandria.png",
+    techStack: ["Next.js", "Python", "Postgres", "LlamaIndex"],
+  },
+  {
     title: "Retail Radar",
-    description: "Retail inventory and operations management dashboard for modern retailers.",
+    description: "Scalable retail inventory and operations management dashboard with real-time tracking.",
     url: "https://retailradar.farhankhan.site",
     image: "/images/retail-radar.png",
-    techStack: ["Next.js", "Tailwind CSS"],
+    techStack: ["Next.js", "Node.js", "MongoDB", "Tailwind CSS"],
+  },
+  {
+    title: "Vizack Enterprises",
+    description: "Production business website featuring a custom CMS and technical SEO optimization.",
+    url: "https://vizackenterprises.com",
+    image: "/images/vizack.png",
+    techStack: ["Next.js", "React", "CMS", "SEO"],
   },
   {
     title: "Faucix",
@@ -74,34 +88,13 @@ export const projects: Project[] = [
   },
 ];
 
-export const projectsPage: Project[] = [
+export const education: EducationItem[] = [
   {
-    title: "Ghost",
-    description: "AI source attribution and final PR diff enforcement for open source projects.",
-    url: "https://ghost.farhankhan.site",
-    image: "/images/ghost-site.png",
-    techStack: ["Next.js", "C++", "Git"],
-  },
-  {
-    title: "Retail Radar",
-    description: "Retail inventory and operations management dashboard for modern retailers.",
-    url: "https://retailradar.farhankhan.site",
-    image: "/images/retail-radar.png",
-    techStack: ["Next.js", "Tailwind CSS"],
-  },
-  {
-    title: "Faucix",
-    description: "Premium sanitaryware and bathware manufacturer website with product catalog.",
-    url: "https://faucix.devian.in",
-    image: "/images/faucix.png",
-    techStack: ["Next.js", "Tailwind CSS"],
-  },
-  {
-    title: "AR Cloud Kitchen",
-    description: "Restaurant website with online menu, ordering integration, and brand presence.",
-    url: "https://arcloudkitchen.devian.in",
-    image: "/images/ar-cloud-kitchen.png",
-    techStack: ["Next.js", "Tailwind CSS"],
+    institution: "Gwalior Institute of Information Technology",
+    degree: "B.Tech in Computer Science",
+    score: "GPA: 8.35",
+    duration: "2022 - 2026",
+    location: "Gwalior, India",
   },
 ];
 

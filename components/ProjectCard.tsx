@@ -1,0 +1,64 @@
+"use client";
+import Image from "next/image";
+import Link from "next/link";
+import { motion } from "framer-motion";
+import { ArrowUpRight } from "lucide-react";
+import { Project } from "@/lib/types";
+
+interface ProjectCardProps {
+  project: Project;
+  index: number;
+}
+
+export default function ProjectCard({ project, index }: ProjectCardProps) {
+  return (
+    <motion.article
+      initial={{ opacity: 0, y: 12 }}
+      animate={{ opacity: 1, y: 0 }}
+      transition={{ duration: 0.45, delay: index * 0.06 }}
+      className="group flex flex-col overflow-hidden rounded-xl border border-border/80 bg-background/55 backdrop-blur-lg shadow-sm transition-all duration-200 hover:-translate-y-0.5 hover:border-foreground/25 hover:shadow-md"
+    >
+      <Link
+        href={project.url}
+        target="_blank"
+        rel="noopener noreferrer"
+        className="relative aspect-video w-full overflow-hidden bg-muted"
+      >
+        <Image
+          src={project.image}
+          alt={project.title}
+          fill
+          className="object-cover transition-transform duration-300 group-hover:scale-105"
+        />
+      </Link>
+      <div className="flex flex-1 flex-col p-5">
+        <div className="flex items-start justify-between gap-2">
+          <Link
+            href={project.url}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="inline-flex items-center gap-1.5 text-lg font-semibold hover:underline"
+          >
+            <span>{project.title}</span>
+            <ArrowUpRight className="h-4 w-4 text-muted-foreground transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
+          </Link>
+        </div>
+        <p className="text-sm text-muted-foreground mt-2 leading-relaxed flex-1">
+          {project.description}
+        </p>
+        {project.techStack && project.techStack.length > 0 && (
+          <div className="flex flex-wrap gap-1.5 mt-4">
+            {project.techStack.map((tech) => (
+              <span
+                key={tech}
+                className="font-mono text-[11px] bg-muted/80 text-muted-foreground border border-border/60 rounded-md px-2 py-0.5"
+              >
+                {tech}
+              </span>
+            ))}
+          </div>
+        )}
+      </div>
+    </motion.article>
+  );
+}

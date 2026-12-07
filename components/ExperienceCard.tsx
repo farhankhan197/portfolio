@@ -1,0 +1,80 @@
+"use client";
+import Image from "next/image";
+import Link from "next/link";
+import { motion } from "framer-motion";
+import { ArrowUpRight } from "lucide-react";
+import { WorkExperience } from "@/lib/types";
+
+interface ExperienceCardProps {
+  experience: WorkExperience;
+  index: number;
+}
+
+export default function ExperienceCard({ experience, index }: ExperienceCardProps) {
+  const isPresent = experience.duration.toLowerCase().includes("present");
+  const hasExternalUrl = Boolean(experience.url && experience.url !== "#");
+
+  return (
+    <motion.article
+      initial={{ opacity: 0, y: 12 }}
+      animate={{ opacity: 1, y: 0 }}
+      transition={{ duration: 0.45, delay: index * 0.06 }}
+      className="relative pl-6 border-l border-border/80 group"
+    >
+      <span
+        className={`absolute -left-[5px] top-6 h-2.5 w-2.5 rounded-full border-2 border-background ${
+          isPresent ? "bg-emerald-500" : "bg-muted-foreground/60"
+        }`}
+      />
+      <div className="rounded-xl border border-border/80 bg-background/55 backdrop-blur-lg p-5 shadow-sm transition-all duration-200 hover:border-foreground/25 hover:shadow-md">
+        <div className="flex flex-col sm:flex-row sm:items-start gap-4">
+          <Image
+            src={experience.logo}
+            alt={experience.company}
+            width={48}
+            height={48}
+            className="rounded-full shrink-0 object-cover bg-white border border-border/50"
+          />
+          <div className="flex-1 min-w-0">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              {hasExternalUrl ? (
+                <Link
+                  href={experience.url}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center gap-1 text-base font-semibold hover:underline"
+                >
+                  <span>{experience.company}</span>
+                  <ArrowUpRight className="h-3.5 w-3.5 text-muted-foreground" />
+                </Link>
+              ) : (
+                <h3 className="text-base font-semibold">{experience.company}</h3>
+              )}
+              {isPresent && (
+                <span className="inline-flex items-center gap-1.5 rounded-full bg-emerald-500/10 border border-emerald-500/30 px-2.5 py-0.5 font-mono text-[11px] font-medium text-emerald-600 dark:text-emerald-400">
+                  <span className="h-1.5 w-1.5 rounded-full bg-emerald-500" />
+                  Present
+                </span>
+              )}
+            </div>
+            <p className="text-sm font-medium text-foreground/85 mt-0.5">
+              {experience.jobTitle}
+              {experience.employmentType ? (
+                <span className="text-muted-foreground font-normal"> · {experience.employmentType}</span>
+              ) : null}
+            </p>
+            <p className="font-mono text-xs text-muted-foreground mt-1">
+              {experience.duration}
+              {experience.location ? ` · ${experience.location}` : ""}
+            </p>
+            {experience.description && (
+              <p className="text-sm text-muted-foreground mt-2.5 leading-relaxed">
+                {experience.description}
+              </p>
+            )}
+          </div>
+        </div>
+      </div>
+    </motion.article>
+  );
+}
