@@ -119,7 +119,7 @@ export const workExperience: WorkExperience[] = [
     location: "Delhi, India · Remote",
     description:
       "Advising on system architecture, stack selection, software design, and scalable full-stack web engineering practices.",
-    url: "#",
+    url: "http://www.hillviewglobalfin.com",
   },
   {
     company: "Edslash",
