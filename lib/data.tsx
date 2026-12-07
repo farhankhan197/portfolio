@@ -1,4 +1,4 @@
-import { Skill, SocialLink, WorkExperience, Project, NavItem, SkillCategory, EducationItem } from "./types";
+import { Skill, SocialLink, WorkExperience, Project, NavItem, SkillCategory } from "./types";
 import GithubIcon from "@/components/GithubIcon";
 import LinkedinIcon from "@/components/LinkedinIcon";
 import TwitterIcon from "@/components/TwitterIcon";
@@ -85,16 +85,6 @@ export const projects: Project[] = [
     url: "https://arcloudkitchen.devian.in",
     image: "/images/ar-cloud-kitchen.png",
     techStack: ["Next.js", "Tailwind CSS"],
-  },
-];
-
-export const education: EducationItem[] = [
-  {
-    institution: "Gwalior Institute of Information Technology",
-    degree: "B.Tech in Computer Science",
-    score: "GPA: 8.35",
-    duration: "2022 - 2026",
-    location: "Gwalior, India",
   },
 ];
 

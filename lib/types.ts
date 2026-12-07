@@ -37,14 +37,6 @@ export interface NavItem {
   path: string;
 }
 
-export interface EducationItem {
-  institution: string;
-  degree: string;
-  score: string;
-  duration: string;
-  location: string;
-}
-
 export interface SkillCategory {
   category: string;
   list: string[];

@@ -2,7 +2,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import { JSX } from "react";
-import { ArrowRight, GraduationCap, Mail } from "lucide-react";
+import { ArrowRight, Mail } from "lucide-react";
 import { motion } from "framer-motion";
 import NavBar from "@/components/Navbar";
 import Footer from "@/components/Footer";
@@ -14,7 +14,6 @@ import {
   skills,
   projects,
   workExperience,
-  education,
   socialLinks,
   getSocialIcon,
 } from "@/lib/data";
@@ -147,46 +146,21 @@ export default function Home(): JSX.Element {
           </div>
         </section>
 
-        {/* Skills & Education */}
-        <section className="grid grid-cols-1 md:grid-cols-3 gap-6">
-          <div className="md:col-span-2 rounded-2xl border border-border/80 bg-background/55 backdrop-blur-lg p-6 shadow-sm">
-            <div className="flex items-baseline justify-between mb-4">
-              <h2 className="text-xl font-bold tracking-tight">Core Stack</h2>
-              <Link
-                href="/skills"
-                className="inline-flex items-center gap-1 text-xs font-medium text-muted-foreground hover:text-foreground transition-colors"
-              >
-                Full breakdown
-                <ArrowRight className="h-3 w-3" />
-              </Link>
-            </div>
-            <div className="flex flex-wrap gap-2.5">
-              {skills.map((skill) => (
-                <SkillBadge key={skill.name} skill={skill} />
-              ))}
-            </div>
+        {/* Core Stack */}
+        <section className="rounded-2xl border border-border/80 bg-background/55 backdrop-blur-lg p-6 shadow-sm">
+          <div className="flex items-baseline justify-between mb-4">
+            <h2 className="text-xl font-bold tracking-tight">Core Stack</h2>
+            <Link
+              href="/skills"
+              className="inline-flex items-center gap-1 text-xs font-medium text-muted-foreground hover:text-foreground transition-colors"
+            >
+              Full breakdown
+              <ArrowRight className="h-3 w-3" />
+            </Link>
           </div>
-
-          <div className="rounded-2xl border border-border/80 bg-background/55 backdrop-blur-lg p-6 shadow-sm">
-            <div className="flex items-center gap-2 mb-4">
-              <GraduationCap className="h-5 w-5 text-muted-foreground" />
-              <h2 className="text-xl font-bold tracking-tight">Education</h2>
-            </div>
-            {education.map((edu) => (
-              <div key={edu.institution}>
-                <p className="font-semibold text-sm leading-snug">
-                  {edu.institution}
-                </p>
-                <p className="text-sm text-muted-foreground mt-1">
-                  {edu.degree}
-                </p>
-                <div className="mt-3 flex flex-wrap items-center gap-2 font-mono text-xs text-muted-foreground">
-                  <span className="rounded bg-muted px-2 py-0.5 text-foreground/85">
-                    {edu.score}
-                  </span>
-                  <span>{edu.duration}</span>
-                </div>
-              </div>
+          <div className="flex flex-wrap gap-2.5">
+            {skills.map((skill) => (
+              <SkillBadge key={skill.name} skill={skill} />
             ))}
           </div>
         </section>

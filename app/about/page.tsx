@@ -2,11 +2,10 @@
 import { JSX } from "react";
 import Link from "next/link";
 import { motion } from "framer-motion";
-import { GraduationCap } from "lucide-react";
 import NavBar from "@/components/Navbar";
 import Footer from "@/components/Footer";
 import ResumeButton from "@/components/ResumeButton";
-import { education, socialLinks } from "@/lib/data";
+import { socialLinks } from "@/lib/data";
 
 export default function About(): JSX.Element {
   return (
@@ -74,55 +73,30 @@ export default function About(): JSX.Element {
           </p>
         </motion.section>
 
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-          <motion.section
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            transition={{ duration: 0.6, delay: 0.15 }}
-            className="rounded-2xl border border-border/80 bg-background/55 backdrop-blur-lg p-6 shadow-sm"
-          >
-            <div className="flex items-center gap-2 mb-4">
-              <GraduationCap className="h-5 w-5 text-muted-foreground" />
-              <h2 className="text-xl font-bold tracking-tight">Education</h2>
-            </div>
-            {education.map((edu) => (
-              <div key={edu.institution}>
-                <p className="font-semibold">{edu.institution}</p>
-                <p className="text-sm text-muted-foreground mt-1">
-                  {edu.degree}
-                </p>
-                <p className="font-mono text-xs text-muted-foreground mt-2">
-                  {edu.score} &middot; {edu.duration} &middot; {edu.location}
-                </p>
-              </div>
-            ))}
-          </motion.section>
-
-          <motion.section
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            transition={{ duration: 0.6, delay: 0.2 }}
-            className="rounded-2xl border border-border/80 bg-background/55 backdrop-blur-lg p-6 shadow-sm"
-          >
-            <h2 className="text-xl font-bold tracking-tight mb-4">
-              What Excites Me
-            </h2>
-            <div className="grid grid-cols-2 gap-3 text-sm font-medium">
-              <span className="bg-muted/80 text-foreground/90 p-2.5 rounded-lg text-center">
-                Web Architecture
-              </span>
-              <span className="bg-muted/80 text-foreground/90 p-2.5 rounded-lg text-center">
-                Linux &amp; Servers
-              </span>
-              <span className="bg-muted/80 text-foreground/90 p-2.5 rounded-lg text-center">
-                Web Design
-              </span>
-              <span className="bg-muted/80 text-foreground/90 p-2.5 rounded-lg text-center">
-                Applied AI / ML
-              </span>
-            </div>
-          </motion.section>
-        </div>
+        <motion.section
+          initial={{ opacity: 0 }}
+          animate={{ opacity: 1 }}
+          transition={{ duration: 0.6, delay: 0.15 }}
+          className="rounded-2xl border border-border/80 bg-background/55 backdrop-blur-lg p-6 shadow-sm"
+        >
+          <h2 className="text-xl font-bold tracking-tight mb-4">
+            What Excites Me
+          </h2>
+          <div className="grid grid-cols-2 md:grid-cols-4 gap-3 text-sm font-medium">
+            <span className="bg-muted/80 text-foreground/90 p-2.5 rounded-lg text-center">
+              Web Architecture
+            </span>
+            <span className="bg-muted/80 text-foreground/90 p-2.5 rounded-lg text-center">
+              Linux &amp; Servers
+            </span>
+            <span className="bg-muted/80 text-foreground/90 p-2.5 rounded-lg text-center">
+              Web Design
+            </span>
+            <span className="bg-muted/80 text-foreground/90 p-2.5 rounded-lg text-center">
+              Applied AI / ML
+            </span>
+          </div>
+        </motion.section>
 
         <motion.section
           initial={{ opacity: 0 }}
