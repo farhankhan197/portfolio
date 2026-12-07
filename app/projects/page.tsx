@@ -8,10 +8,10 @@ import { projects } from "@/lib/data";
 
 export default function Projects(): JSX.Element {
   return (
-    <div className="min-h-screen flex flex-col items-center px-6 py-6 bg-transparent text-foreground">
+    <div className="min-h-screen flex flex-col items-center pt-6 bg-transparent text-foreground">
       <NavBar />
 
-      <main className="w-full max-w-4xl mt-24">
+      <main className="w-full max-w-[59rem] px-6 flex-1 mt-24">
         <motion.div
           initial={{ opacity: 0, y: 16 }}
           animate={{ opacity: 1, y: 0 }}

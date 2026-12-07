@@ -10,10 +10,10 @@ import { education, socialLinks } from "@/lib/data";
 
 export default function About(): JSX.Element {
   return (
-    <div className="min-h-screen flex flex-col items-center px-6 py-6 bg-transparent text-foreground">
+    <div className="min-h-screen flex flex-col items-center pt-6 bg-transparent text-foreground">
       <NavBar />
 
-      <main className="w-full max-w-4xl mt-24 space-y-8">
+      <main className="w-full max-w-[59rem] px-6 flex-1 mt-24 space-y-8">
         <motion.section
           initial={{ opacity: 0, y: 18 }}
           animate={{ opacity: 1, y: 0 }}

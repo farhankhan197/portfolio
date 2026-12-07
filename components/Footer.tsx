@@ -4,7 +4,7 @@ import { socialLinks, getSocialIcon } from "@/lib/data";
 
 export default function Footer() {
   return (
-    <footer className="w-full max-w-4xl mt-16 py-6 px-6 rounded-xl bg-background/80 backdrop-blur-md border border-border/60 shadow-lg">
+    <footer className="w-full py-8 mt-16 bg-background/80 backdrop-blur-md border-t border-border/60">
       <div className="flex flex-col items-center gap-4">
         <div className="flex gap-4">
           {socialLinks.map((link) => (

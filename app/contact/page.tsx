@@ -53,10 +53,10 @@ export default function Contact(): JSX.Element {
   };
 
   return (
-    <div className="min-h-screen flex flex-col items-center px-6 py-6 bg-transparent text-foreground">
+    <div className="min-h-screen flex flex-col items-center pt-6 bg-transparent text-foreground">
       <NavBar />
 
-      <main className="w-full max-w-xl mt-24 flex flex-col items-center">
+      <main className="w-full max-w-[39rem] px-6 flex-1 mt-24 flex flex-col items-center">
         <motion.div
           initial={{ opacity: 0, y: 18 }}
           animate={{ opacity: 1, y: 0 }}
