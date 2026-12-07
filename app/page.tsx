@@ -140,7 +140,7 @@ export default function Home(): JSX.Element {
               <ArrowRight className="h-3.5 w-3.5" />
             </Link>
           </div>
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+          <div className="grid grid-cols-1 gap-6">
             {projects.slice(0, 4).map((project, index) => (
               <ProjectCard key={project.title} project={project} index={index} />
             ))}

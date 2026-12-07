@@ -16,13 +16,13 @@ export default function ProjectCard({ project, index }: ProjectCardProps) {
       initial={{ opacity: 0, y: 12 }}
       animate={{ opacity: 1, y: 0 }}
       transition={{ duration: 0.45, delay: index * 0.06 }}
-      className="group flex flex-col overflow-hidden rounded-xl border border-border/80 bg-background/55 backdrop-blur-lg shadow-sm transition-all duration-200 hover:-translate-y-0.5 hover:border-foreground/25 hover:shadow-md"
+      className="group flex flex-col md:flex-row overflow-hidden rounded-xl border border-border/80 bg-background/55 backdrop-blur-lg shadow-sm transition-all duration-200 hover:-translate-y-0.5 hover:border-foreground/25 hover:shadow-md"
     >
       <Link
         href={project.url}
         target="_blank"
         rel="noopener noreferrer"
-        className="relative aspect-video w-full overflow-hidden bg-muted"
+        className="relative aspect-video w-full md:w-72 shrink-0 overflow-hidden bg-muted"
       >
         <Image
           src={project.image}
@@ -31,7 +31,7 @@ export default function ProjectCard({ project, index }: ProjectCardProps) {
           className="object-cover transition-transform duration-300 group-hover:scale-105"
         />
       </Link>
-      <div className="flex flex-1 flex-col p-5">
+      <div className="flex flex-1 flex-col justify-between p-5 sm:p-6">
         <div className="flex items-start justify-between gap-2">
           <Link
             href={project.url}
