@@ -201,21 +201,38 @@ const StarfieldBackground = () => {
       }
     }
 
+    let holdTimer: ReturnType<typeof setTimeout> | null = null;
+    let warpActive = false;
+
     function startWarp(target: EventTarget | null) {
       if (
         target instanceof HTMLElement &&
-        target.closest("input, textarea, select")
+        target.closest('a, button, input, textarea, select, [role="button"]')
       ) {
         return;
       }
-      if (slowdownFrameId.current) {
-        cancelAnimationFrame(slowdownFrameId.current);
+      if (holdTimer) {
+        clearTimeout(holdTimer);
       }
-      setIsWarping(true);
-      warpFactor = maxWarpFactor;
+      holdTimer = setTimeout(() => {
+        holdTimer = null;
+        warpActive = true;
+        if (slowdownFrameId.current) {
+          cancelAnimationFrame(slowdownFrameId.current);
+        }
+        setIsWarping(true);
+        warpFactor = maxWarpFactor;
+      }, 180);
     }
 
     function stopWarp() {
+      if (holdTimer) {
+        clearTimeout(holdTimer);
+        holdTimer = null;
+      }
+      if (!warpActive) return;
+
+      warpActive = false;
       setIsWarping(false);
       slowdownProgress = 0;
 
@@ -241,7 +258,10 @@ const StarfieldBackground = () => {
       targetParallaxY = ny * 28;
     };
 
-    const handleMouseDown = (e: MouseEvent) => startWarp(e.target);
+    const handleMouseDown = (e: MouseEvent) => {
+      if (e.button !== 0) return;
+      startWarp(e.target);
+    };
     const handleMouseUp = () => stopWarp();
     const handleTouchStart = (e: TouchEvent) => startWarp(e.target);
     const handleTouchEnd = () => stopWarp();
@@ -255,15 +275,22 @@ const StarfieldBackground = () => {
       document.addEventListener("mouseup", handleMouseUp);
       document.addEventListener("touchstart", handleTouchStart, { passive: true });
       document.addEventListener("touchend", handleTouchEnd);
+      document.addEventListener("touchcancel", handleTouchEnd);
+      document.addEventListener("dragstart", handleTouchEnd);
+      window.addEventListener("blur", handleTouchEnd);
       animationFrameId.current = requestAnimationFrame(draw);
     }
 
     return () => {
+      if (holdTimer) clearTimeout(holdTimer);
       document.removeEventListener("mousemove", handleMouseMove);
       document.removeEventListener("mousedown", handleMouseDown);
       document.removeEventListener("mouseup", handleMouseUp);
       document.removeEventListener("touchstart", handleTouchStart);
       document.removeEventListener("touchend", handleTouchEnd);
+      document.removeEventListener("touchcancel", handleTouchEnd);
+      document.removeEventListener("dragstart", handleTouchEnd);
+      window.removeEventListener("blur", handleTouchEnd);
       window.removeEventListener("resize", resizeCanvas);
       if (animationFrameId.current) cancelAnimationFrame(animationFrameId.current);
       if (slowdownFrameId.current) cancelAnimationFrame(slowdownFrameId.current);
