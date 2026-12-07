@@ -23,6 +23,14 @@ export async function POST(request: Request) {
     }
 
     const body = await request.json();
+    const honeypot = typeof body?.website === "string" ? body.website.trim() : "";
+    if (honeypot) {
+      return NextResponse.json(
+        { message: "Email sent successfully" },
+        { status: 200 }
+      );
+    }
+
     const name = typeof body?.name === "string" ? body.name.trim() : "";
     const email = typeof body?.email === "string" ? body.email.trim() : "";
     const message = typeof body?.message === "string" ? body.message.trim() : "";
@@ -53,8 +61,12 @@ export async function POST(request: Request) {
     const safeEmail = escapeHtml(email);
     const safeMessage = escapeHtml(message).replace(/\n/g, "<br/>");
 
+    const fromEmail =
+      process.env.RESEND_FROM_EMAIL?.trim() ||
+      "Portfolio Contact <onboarding@resend.dev>";
+
     const { error } = await resend.emails.send({
-      from: "Portfolio Contact <onboarding@resend.dev>",
+      from: fromEmail,
       to: "farhankhan.code@gmail.com",
       replyTo: email,
       subject: `Portfolio Contact: ${name}`,

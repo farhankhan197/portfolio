@@ -5,26 +5,39 @@ import { useTheme } from "next-themes";
 
 const StarfieldBackground = () => {
   const [mounted, setMounted] = useState(false);
+  const [isWarping, setIsWarping] = useState(false);
+  const [reducedMotion, setReducedMotion] = useState(false);
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const { resolvedTheme } = useTheme();
   const animationFrameId = useRef<number | null>(null);
+  const slowdownFrameId = useRef<number | null>(null);
 
-
+  useEffect(() => {
+    setMounted(true);
+    const mediaQuery = window.matchMedia("(prefers-reduced-motion: reduce)");
+    setReducedMotion(mediaQuery.matches);
+    const onMotionChange = (e: MediaQueryListEvent) => setReducedMotion(e.matches);
+    mediaQuery.addEventListener("change", onMotionChange);
+    return () => mediaQuery.removeEventListener("change", onMotionChange);
+  }, []);
 
   useEffect(() => {
     if (!mounted) return;
-    
+
     let canvasWidth = window.innerWidth;
     let canvasHeight = window.innerHeight;
     let centerX = canvasWidth * 0.5;
     let centerY = canvasHeight * 0.5;
+    let parallaxX = 0;
+    let parallaxY = 0;
+    let targetParallaxX = 0;
+    let targetParallaxY = 0;
     let stars: Star[] = [];
 
     let warpFactor = 1;
     const maxWarpFactor = 8;
     const slowdownDuration = 80;
     let slowdownProgress = 0;
-    let isSlowingDown = false;
 
     class Star {
       normalizedX: number;
@@ -55,7 +68,7 @@ const StarfieldBackground = () => {
         this.trailLength = 0;
       }
 
-      update() {
+      update(originX: number, originY: number) {
         const currentSpeed = this.speed * warpFactor;
         this.distance += currentSpeed;
 
@@ -66,8 +79,8 @@ const StarfieldBackground = () => {
         this.normalizedX = Math.cos(this.angle) * this.distance;
         this.normalizedY = Math.sin(this.angle) * this.distance;
 
-        const screenX = centerX + this.normalizedX * centerX;
-        const screenY = centerY + this.normalizedY * centerY;
+        const screenX = originX + this.normalizedX * centerX;
+        const screenY = originY + this.normalizedY * centerY;
         this.trail.unshift({ x: screenX, y: screenY });
 
         this.trailLength = Math.floor(warpFactor * 5);
@@ -76,9 +89,9 @@ const StarfieldBackground = () => {
         }
       }
 
-      draw(ctx: CanvasRenderingContext2D) {
-        const screenX = centerX + this.normalizedX * centerX;
-        const screenY = centerY + this.normalizedY * centerY;
+      draw(ctx: CanvasRenderingContext2D, originX: number, originY: number) {
+        const screenX = originX + this.normalizedX * centerX;
+        const screenY = originY + this.normalizedY * centerY;
         const radius = this.maxRadius * this.distance;
 
         if (warpFactor > 1.05 && this.trail.length > 1) {
@@ -102,7 +115,10 @@ const StarfieldBackground = () => {
         ctx.beginPath();
         ctx.arc(screenX, screenY, radius, 0, Math.PI * 2, false);
         ctx.closePath();
-        ctx.fillStyle = resolvedTheme === "dark" ? "rgba(255, 255, 255, 0.85)" : "rgba(15, 23, 42, 0.65)";
+        ctx.fillStyle =
+          resolvedTheme === "dark"
+            ? "rgba(255, 255, 255, 0.85)"
+            : "rgba(15, 23, 42, 0.65)";
         ctx.fill();
       }
     }
@@ -115,19 +131,29 @@ const StarfieldBackground = () => {
       }
     }
 
-    function draw() {
+    function renderFrame(animate: boolean) {
       const canvas = canvasRef.current;
       if (!canvas) return;
       const ctx = canvas.getContext("2d");
       if (!ctx) return;
 
+      parallaxX += (targetParallaxX - parallaxX) * 0.06;
+      parallaxY += (targetParallaxY - parallaxY) * 0.06;
+      const originX = centerX + parallaxX;
+      const originY = centerY + parallaxY;
+
       ctx.clearRect(0, 0, canvasWidth, canvasHeight);
 
       stars.forEach((star) => {
-        star.update();
-        star.draw(ctx);
+        if (animate) {
+          star.update(originX, originY);
+        }
+        star.draw(ctx, originX, originY);
       });
+    }
 
+    function draw() {
+      renderFrame(true);
       animationFrameId.current = requestAnimationFrame(draw);
     }
 
@@ -150,15 +176,27 @@ const StarfieldBackground = () => {
       centerY = canvasHeight * 0.5;
 
       setup();
+      if (reducedMotion) {
+        renderFrame(false);
+      }
     }
 
-    function startWarp() {
-      isSlowingDown = false;
+    function startWarp(target: EventTarget | null) {
+      if (
+        target instanceof HTMLElement &&
+        target.closest("input, textarea, select")
+      ) {
+        return;
+      }
+      if (slowdownFrameId.current) {
+        cancelAnimationFrame(slowdownFrameId.current);
+      }
+      setIsWarping(true);
       warpFactor = maxWarpFactor;
     }
 
     function stopWarp() {
-      isSlowingDown = true;
+      setIsWarping(false);
       slowdownProgress = 0;
 
       const easeOutSlowdown = () => {
@@ -167,7 +205,7 @@ const StarfieldBackground = () => {
         if (slowdownProgress <= slowdownDuration) {
           const progress = slowdownProgress / slowdownDuration;
           warpFactor = 1 + (maxWarpFactor - 1) * Math.pow(1 - progress, 3);
-          requestAnimationFrame(easeOutSlowdown);
+          slowdownFrameId.current = requestAnimationFrame(easeOutSlowdown);
         } else {
           warpFactor = 1;
         }
@@ -176,44 +214,69 @@ const StarfieldBackground = () => {
       easeOutSlowdown();
     }
 
-    const handleMouseDown = () => startWarp();
-    const handleMouseUp = () => stopWarp();
-    const handleTouchStart = () => startWarp();
-    const handleTouchEnd = () => stopWarp();
+    const handleMouseMove = (e: MouseEvent) => {
+      const nx = (e.clientX / Math.max(canvasWidth, 1) - 0.5) * 2;
+      const ny = (e.clientY / Math.max(canvasHeight, 1) - 0.5) * 2;
+      targetParallaxX = nx * 28;
+      targetParallaxY = ny * 28;
+    };
 
-    document.addEventListener("mousedown", handleMouseDown);
-    document.addEventListener("mouseup", handleMouseUp);
-    document.addEventListener("touchstart", handleTouchStart);
-    document.addEventListener("touchend", handleTouchEnd);
+    const handleMouseDown = (e: MouseEvent) => startWarp(e.target);
+    const handleMouseUp = () => stopWarp();
+    const handleTouchStart = (e: TouchEvent) => startWarp(e.target);
+    const handleTouchEnd = () => stopWarp();
 
     resizeCanvas();
     window.addEventListener("resize", resizeCanvas);
-    animationFrameId.current = requestAnimationFrame(draw);
+
+    if (!reducedMotion) {
+      document.addEventListener("mousemove", handleMouseMove, { passive: true });
+      document.addEventListener("mousedown", handleMouseDown);
+      document.addEventListener("mouseup", handleMouseUp);
+      document.addEventListener("touchstart", handleTouchStart, { passive: true });
+      document.addEventListener("touchend", handleTouchEnd);
+      animationFrameId.current = requestAnimationFrame(draw);
+    }
 
     return () => {
+      document.removeEventListener("mousemove", handleMouseMove);
       document.removeEventListener("mousedown", handleMouseDown);
       document.removeEventListener("mouseup", handleMouseUp);
       document.removeEventListener("touchstart", handleTouchStart);
       document.removeEventListener("touchend", handleTouchEnd);
       window.removeEventListener("resize", resizeCanvas);
-      if (animationFrameId.current)
-        cancelAnimationFrame(animationFrameId.current);
+      if (animationFrameId.current) cancelAnimationFrame(animationFrameId.current);
+      if (slowdownFrameId.current) cancelAnimationFrame(slowdownFrameId.current);
     };
-
-  }, [resolvedTheme, mounted]);
-
-  useEffect(() => {
-    setMounted(true);
-  }, []);
+  }, [resolvedTheme, mounted, reducedMotion]);
 
   if (!mounted) return null;
 
   return (
-    <canvas
-      ref={canvasRef}
-      className="fixed top-0 left-0 w-full h-full pointer-events-none"
-      style={{ zIndex: -1 }}
-    />
+    <>
+      <canvas
+        ref={canvasRef}
+        className="fixed top-0 left-0 w-full h-full pointer-events-none"
+        style={{ zIndex: -1 }}
+      />
+      {!reducedMotion && (
+        <div
+          aria-hidden="true"
+          className={`hidden md:inline-flex items-center gap-1.5 fixed bottom-4 right-5 z-10 pointer-events-none font-mono text-[11px] backdrop-blur-sm border rounded-full px-3 py-1 transition-colors duration-200 ${
+            isWarping
+              ? "text-foreground bg-background/80 border-foreground/40"
+              : "text-muted-foreground/75 bg-background/60 border-foreground/15"
+          }`}
+        >
+          <span
+            className={`h-1.5 w-1.5 rounded-full transition-colors ${
+              isWarping ? "bg-sky-400" : "bg-muted-foreground/60"
+            }`}
+          />
+          {isWarping ? "Warping..." : "Hold anywhere to warp"}
+        </div>
+      )}
+    </>
   );
 };
 
@@ -227,4 +290,4 @@ function remap(
   return from2 + ((value - from1) * (to2 - from2)) / (to1 - from1);
 }
 
-export default StarfieldBackground; 
+export default StarfieldBackground;

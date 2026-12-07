@@ -12,6 +12,7 @@ export default function Contact(): JSX.Element {
     name: "",
     email: "",
     message: "",
+    website: "",
   });
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [submitStatus, setSubmitStatus] = useState<"idle" | "success" | "error">("idle");
@@ -38,7 +39,7 @@ export default function Contact(): JSX.Element {
 
       if (response.ok) {
         setSubmitStatus("success");
-        setFormData({ name: "", email: "", message: "" });
+        setFormData({ name: "", email: "", message: "", website: "" });
       } else {
         const data = await response.json().catch(() => null);
         setErrorMessage(data?.error || "Failed to send message.");
@@ -116,6 +117,19 @@ export default function Contact(): JSX.Element {
           className="w-full bg-background/55 backdrop-blur-lg border border-border/80 rounded-2xl shadow-sm p-6 sm:p-8"
         >
           <h2 className="text-lg font-semibold mb-4">Send a Message</h2>
+
+          <div className="sr-only" aria-hidden="true">
+            <label htmlFor="website">Website</label>
+            <input
+              type="text"
+              id="website"
+              name="website"
+              tabIndex={-1}
+              autoComplete="off"
+              value={formData.website}
+              onChange={handleChange}
+            />
+          </div>
 
           <div className="mb-4">
             <label htmlFor="name" className="block text-sm text-muted-foreground mb-1">
