@@ -117,12 +117,13 @@ export default function Home(): JSX.Element {
               {workExperience.length} roles
             </span>
           </div>
-          <div className="space-y-4">
+          <div>
             {workExperience.map((experience, index) => (
               <ExperienceCard
                 key={experience.company}
                 experience={experience}
                 index={index}
+                isLast={index === workExperience.length - 1}
               />
             ))}
           </div>

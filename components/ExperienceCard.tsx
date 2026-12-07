@@ -9,11 +9,17 @@ import { WorkExperience } from "@/lib/types";
 interface ExperienceCardProps {
   experience: WorkExperience;
   index: number;
+  isLast?: boolean;
 }
 
-export default function ExperienceCard({ experience, index }: ExperienceCardProps) {
+export default function ExperienceCard({
+  experience,
+  index,
+  isLast = false,
+}: ExperienceCardProps) {
   const [isExpanded, setIsExpanded] = useState(false);
   const isPresent = experience.duration.toLowerCase().includes("present");
+  const isFirst = index === 0;
   const hasExternalUrl = Boolean(experience.url && experience.url !== "#");
   const hasHighlights = Boolean(experience.highlights && experience.highlights.length > 0);
 
@@ -23,13 +29,25 @@ export default function ExperienceCard({ experience, index }: ExperienceCardProp
       whileInView={{ opacity: 1, y: 0 }}
       viewport={{ once: true, amount: 0.15 }}
       transition={{ duration: 0.4, delay: index * 0.05, ease: [0.22, 1, 0.36, 1] }}
-      className="relative pl-6 border-l border-border/80 group"
+      className="relative pl-7 pb-4 last:pb-0 group"
     >
+      {!isFirst && (
+        <span
+          aria-hidden="true"
+          className="absolute left-[4.5px] top-0 h-6 w-px bg-foreground/25"
+        />
+      )}
+      {!isLast && (
+        <span
+          aria-hidden="true"
+          className="absolute left-[4.5px] top-[34px] bottom-0 w-px bg-foreground/25"
+        />
+      )}
       <span
-        className={`absolute -left-[5px] top-6 h-2.5 w-2.5 rounded-full border-2 border-background transition-colors duration-200 ${
+        className={`absolute left-0 top-6 h-2.5 w-2.5 rounded-full ring-2 ring-background transition-colors duration-200 ${
           isPresent
             ? "bg-emerald-500"
-            : "bg-muted-foreground/60 group-hover:bg-foreground"
+            : "bg-muted-foreground/70 group-hover:bg-foreground"
         }`}
       />
       <div className="rounded-xl border border-border/80 bg-background/55 backdrop-blur-lg p-5 shadow-sm transition-colors duration-200 group-hover:border-foreground/50 group-hover:bg-background/75">
