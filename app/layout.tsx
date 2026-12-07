@@ -38,7 +38,7 @@ export const metadata: Metadata = {
     card: "summary_large_image",
     title: "Farhan Khan | Software Engineer & Full-Stack Developer",
     description: "Software Engineer at CSIR-CRRI, Technical Advisor at Hillview Global, Full-Stack Developer, and Machine Learning Engineer building high-performance web applications and AI-driven solutions.",
-    creator: "@Farhankhan_twt",
+    creator: "@cybermikoshi_",
     images: ["/images/og-image.png"],
   },
   robots: {

@@ -146,7 +146,7 @@ export const workExperience: WorkExperience[] = [
 
 export const socialLinks: SocialLink[] = [
   { name: "GitHub", url: "https://github.com/farhankhan197", iconName: "github" },
-  { name: "Twitter", url: "https://twitter.com/Farhankhan_twt", iconName: "twitter" },
+  { name: "Twitter", url: "https://x.com/cybermikoshi_", iconName: "twitter" },
   { name: "LeetCode", url: "https://leetcode.com/farhankhan19", iconName: "leetcode" },
   { name: "LinkedIn", url: "https://www.linkedin.com/in/farhan-khan-71a857296/", iconName: "linkedin" },
   { name: "Instagram", url: "https://www.instagram.com/musunoa/", iconName: "instagram" },
