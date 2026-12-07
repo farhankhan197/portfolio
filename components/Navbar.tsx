@@ -12,15 +12,24 @@ export default function Navbar() {
   const pathname = usePathname();
   const [isScrolled, setIsScrolled] = useState(false);
   const [isOpen, setIsOpen] = useState(false);
+  const [viewportWidth, setViewportWidth] = useState(1440);
 
   useEffect(() => {
     const handleScroll = () => {
       setIsScrolled(window.scrollY > 50);
     };
+    const handleResize = () => {
+      setViewportWidth(window.innerWidth);
+    };
 
+    handleResize();
     handleScroll();
     window.addEventListener("scroll", handleScroll, { passive: true });
-    return () => window.removeEventListener("scroll", handleScroll);
+    window.addEventListener("resize", handleResize, { passive: true });
+    return () => {
+      window.removeEventListener("scroll", handleScroll);
+      window.removeEventListener("resize", handleResize);
+    };
   }, []);
 
   const handleToggleMenu = () => {
@@ -29,15 +38,20 @@ export default function Navbar() {
 
   return (
     <>
-      <div className="fixed top-0 left-0 right-0 z-40 flex justify-center pointer-events-none">
-        <motion.nav
-          initial={{ opacity: 0, y: -12 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.5, ease: [0.22, 1, 0.36, 1] }}
-          className={`pointer-events-auto flex w-full justify-center bg-background/80 backdrop-blur-md border transition-all duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] ${
+      <motion.div
+        initial={{ opacity: 0, y: -12 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ duration: 0.5, ease: [0.22, 1, 0.36, 1] }}
+        className="fixed top-0 left-0 right-0 z-40 flex justify-center pointer-events-none"
+      >
+        <nav
+          style={{
+            maxWidth: isScrolled ? `${viewportWidth}px` : "1024px",
+          }}
+          className={`pointer-events-auto flex w-full justify-center bg-background/80 backdrop-blur-md border border-border/60 transition-[max-width,margin,padding,border-radius,box-shadow] duration-500 ease-in-out ${
             isScrolled
-              ? `mt-0 mx-0 max-w-[2400px] rounded-none px-8 py-4 border-x-0 border-t-0 border-border/60 ${isOpen ? "shadow-none" : "shadow-md"}`
-              : `mt-3 mx-4 max-w-[1024px] rounded-xl px-6 py-3.5 border-border/50 ${isOpen ? "shadow-none" : "shadow-lg"}`
+              ? `mt-0 mx-0 rounded-none px-8 py-4 ${isOpen ? "shadow-none" : "shadow-md"}`
+              : `mt-3 mx-4 rounded-xl px-6 py-3.5 ${isOpen ? "shadow-none" : "shadow-lg"}`
           }`}
         >
           <div className="flex justify-between items-center w-full max-w-6xl mx-auto">
@@ -98,8 +112,8 @@ export default function Navbar() {
               </button>
             </motion.div>
           </div>
-        </motion.nav>
-      </div>
+        </nav>
+      </motion.div>
 
       {/* Mobile Menu */}
       <AnimatePresence>
