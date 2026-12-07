@@ -48,10 +48,10 @@ export default function Navbar() {
           style={{
             maxWidth: isScrolled ? `${viewportWidth}px` : "1024px",
           }}
-          className={`pointer-events-auto flex w-full justify-center bg-background/80 backdrop-blur-md border border-border/60 transition-[max-width,margin,padding,border-radius,box-shadow] duration-500 ease-in-out ${
+          className={`pointer-events-auto flex w-full justify-center bg-background/80 backdrop-blur-md border border-foreground/20 transition-[max-width,margin,padding,border-radius,box-shadow] duration-500 ease-in-out ${
             isScrolled
-              ? `mt-0 mx-0 rounded-none px-8 py-4 ${isOpen ? "shadow-none" : "shadow-md"}`
-              : `mt-3 mx-4 rounded-xl px-6 py-3.5 ${isOpen ? "shadow-none" : "shadow-lg"}`
+              ? `mt-0 mx-0 rounded-none px-8 py-4 ${isOpen ? "shadow-none" : "shadow-md shadow-black/10 dark:shadow-black/40"}`
+              : `mt-3 mx-4 rounded-xl px-6 py-3.5 ${isOpen ? "shadow-none" : "shadow-lg shadow-black/10 dark:shadow-black/40"}`
           }`}
         >
           <div className="flex justify-between items-center w-full max-w-6xl mx-auto">
