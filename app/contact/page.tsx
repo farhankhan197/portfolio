@@ -7,9 +7,8 @@ import { useState } from "react";
 import LinkedinIcon from "@/components/LinkedinIcon";
 import GithubIcon from "@/components/GithubIcon";
 import TwitterIcon from "@/components/TwitterIcon";
-import DiscordIcon from "@/components/DiscordIcon";
 import dynamic from "next/dynamic";
-import {Instagram,LinkIcon} from "lucide-react";
+import { Instagram, LinkIcon, FileText } from "lucide-react";
 import { JSX } from "react/jsx-runtime";
 
 const LeetCodeIcon = dynamic(() => import("@/components/LeetcodeIcon"), {
@@ -55,9 +54,9 @@ export default function Contact(): JSX.Element {
       icon: <Instagram className="h-5 w-5" />,
     },
     {
-      name: "Discord",
+      name: "Resume",
       url: "/Farhan_Khan_Resume.pdf",
-      icon: <DiscordIcon className="h-5 w-5" />,
+      icon: <FileText className="h-5 w-5" />,
     },
   ];
 

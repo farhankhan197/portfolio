@@ -72,9 +72,10 @@ export default function Home(): JSX.Element {
           <h1 className="text-3xl font-extrabold">Farhan Khan</h1>
              
           <p className="text-left w-full max-w-lg p-6 bg-transparent backdrop-blur-lg rounded-xl shadow-md">
-            I am a fourth-year CS student, passionate Full-Stack Developer, and
-            Machine Learning Engineer with expertise in building
-            high-performance web applications and AI-driven solutions.
+            I am a Software Engineer at CSIR-CRRI, Technical Advisor at Hillview
+            Global, and Computer Science graduate passionate about building
+            high-performance web applications, Linux-based web servers, and
+            AI-driven solutions.
           </p>
         </motion.div>
       <motion.div
@@ -120,22 +121,35 @@ export default function Home(): JSX.Element {
             transition={{ duration: 0.6 }}
             className="border-border w-full max-w-lg m-4 bg-transparent backdrop-blur-lg rounded-xl shadow-md p-4 hover:shadow-lg hover:border-muted-foreground/30 dark:hover:border-muted-foreground/50 transition-all cursor-pointer"
           >
-            <div className="flex items-center gap-4">
+            <div className="flex items-start gap-4">
               <Image
                 src={experience.logo}
                 alt={experience.company}
                 width={50}
                 height={50}
-                className="rounded-full"
+                className="rounded-full shrink-0 object-cover bg-white"
               />
               <div>
-                <Link href={experience.url} className="hover:underline">
+                {experience.url && experience.url !== "#" ? (
+                  <Link href={experience.url} target="_blank" rel="noopener noreferrer" className="hover:underline">
+                    <p className="text-lg font-medium">{experience.company}</p>
+                  </Link>
+                ) : (
                   <p className="text-lg font-medium">{experience.company}</p>
-                </Link>
+                )}
                 <p className="text-sm font-semibold text-muted-foreground">
                   {experience.jobTitle}
+                  {experience.employmentType ? ` · ${experience.employmentType}` : ""}
                 </p>
-                <p className="text-sm text-muted-foreground">{experience.duration}</p>
+                <p className="text-sm text-muted-foreground">
+                  {experience.duration}
+                  {experience.location ? ` · ${experience.location}` : ""}
+                </p>
+                {experience.description && (
+                  <p className="text-xs text-muted-foreground mt-1.5 leading-relaxed">
+                    {experience.description}
+                  </p>
+                )}
               </div>
             </div>
           </motion.section>

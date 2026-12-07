@@ -38,6 +38,9 @@ export const skills: Skill[] = [
   { name: "Node.js", iconName: "nodejs" },
   { name: "Express", iconName: "express" },
   { name: "MongoDB", iconName: "mongodb" },
+  { name: "PostgreSQL", iconName: "postgresql" },
+  { name: "Linux", iconName: "linux" },
+  { name: "Web Design", iconName: "webdesign" },
 ];
 
 export const projects: Project[] = [
@@ -103,18 +106,39 @@ export const projectsPage: Project[] = [
 ];
 
 export const workExperience: WorkExperience[] = [
-
+  {
+    company: "Central Road Research Institute (CSIR-CRRI)",
+    logo: "/images/crri_logo.png",
+    jobTitle: "Software Engineer",
+    employmentType: "Full-time",
+    duration: "Aug 2026 - Present",
+    location: "Delhi, India · On-site",
+    description:
+      "Building responsive web applications, Linux-based web servers, and internal software systems with a focus on software & web design.",
+    url: "https://crridom.gov.in",
+  },
+  {
+    company: "Hillview Global",
+    logo: "/images/hillview_logo.png",
+    jobTitle: "Technical Advisor",
+    employmentType: "Part-time",
+    duration: "Nov 2026 - Present",
+    location: "Delhi, India · Remote",
+    description:
+      "Advising on system architecture, stack selection, software design, and scalable full-stack web engineering practices.",
+    url: "#",
+  },
   {
     company: "Edslash",
     logo: "/images/edslash_logo.png",
-    jobTitle: "Full Stack Intern",
-    duration: "Apr 2024 - Jun 2024",
+    jobTitle: "Full Stack Developer",
+    duration: "Apr 2025 - Jun 2025",
     url: "https://edslash.com",
   },
   {
-    company: "Vizack",
+    company: "Vizack Enterprises",
     logo: "/images/vizack_logo.jpg",
-    jobTitle: "Full Stack Intern",
+    jobTitle: "Full Stack Developer",
     duration: "Jan 2024 - Mar 2024",
     url: "https://vizackenterprises.com",
   },
@@ -122,7 +146,7 @@ export const workExperience: WorkExperience[] = [
     company: "Spark Club",
     logo: "/images/spark_club_logo.jpg",
     jobTitle: "Founder",
-    duration: "March 2024 - Present",
+    duration: "Apr 2024 - Present",
     url: "https://chat.whatsapp.com/L1TnMG7ntdw87JRw6vpovO",
   },
 ];
@@ -139,11 +163,11 @@ export const socialLinks: SocialLink[] = [
 export const skillCategories: SkillCategory[] = [
   {
     category: "Frontend",
-    list: ["HTML", "CSS", "JavaScript", "TypeScript", "React", "Next.js"],
+    list: ["HTML", "CSS", "JavaScript", "TypeScript", "React", "Next.js", "Web Design"],
   },
   {
-    category: "Backend",
-    list: ["Node.js", "Express", "Flask", "Django"],
+    category: "Backend & Servers",
+    list: ["Node.js", "Express", "Web Servers", "Flask", "Django", "REST APIs"],
   },
   {
     category: "Databases",
@@ -151,10 +175,14 @@ export const skillCategories: SkillCategory[] = [
   },
   {
     category: "DevOps & Tools",
-    list: ["Docker", "Kubernetes", "Git", "CI/CD", "Linux"],
+    list: ["Linux", "Docker", "Kubernetes", "Git", "CI/CD", "Vercel"],
+  },
+  {
+    category: "Core & Languages",
+    list: ["C++", "Python", "Software Design", "Data Structures", "OOPS", "DBMS", "Operating Systems"],
   },
   {
     category: "Machine Learning",
-    list: ["Python", "SciKit Learn", "Scipy", "nltk", "TensorFlow", "PyTorch", "OpenCV"],
+    list: ["Python", "SciKit Learn", "Pandas", "NumPy", "Matplotlib", "TensorFlow", "PyTorch", "OpenCV"],
   },
 ];

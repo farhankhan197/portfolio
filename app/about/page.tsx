@@ -22,14 +22,13 @@ export default function About(): JSX.Element {
           <h1 className="text-3xl font-extrabold">About Me</h1>
 
           <p className="text-left mt-6 text-lg leading-relaxed">
-            I am a passionate Full-Stack Developer and Machine Learning
-            enthusiast, currently a
-            <strong> fourth-year Computer Science student</strong>. I enjoy
+            I am a Computer Science graduate (<strong>B.Tech, 2026</strong>),
+            currently working as a{" "}
+            <strong>Software Engineer at CSIR-CRRI</strong> and{" "}
+            <strong>Technical Advisor at Hillview Global</strong>. I enjoy
             solving complex problems and building
-            <strong> high-performance web applications</strong>. My work extends
-            to
-            <strong> AI-driven solutions</strong> where I explore the
-            intersection of web development and artificial intelligence.
+            <strong> high-performance web applications</strong>, Linux-based web
+            servers, and <strong>AI-driven solutions</strong>.
           </p>
 
           <p className="text-left mt-4 text-lg leading-relaxed">
@@ -59,9 +58,14 @@ export default function About(): JSX.Element {
           </p>
 
           <p className="text-lg leading-relaxed mt-4">
-            I have interned at <strong>Vizack</strong> and <strong>Edslash</strong>,
-            where I contributed to various projects. I also founded <strong>Spark Club</strong> to
-            bring together developers who share a passion for technology.
+            Previously, I worked as a Full Stack Developer at{" "}
+            <strong>Vizack Enterprises</strong> and <strong>Edslash</strong>,
+            and founded <strong>Spark Club</strong> to bring together student
+            developers who share a passion for technology. Today, I build
+            responsive web applications and Linux-based web servers at{" "}
+            <strong>Central Road Research Institute (CSIR-CRRI)</strong> while
+            advising on system architecture and scalable web engineering at{" "}
+            <strong>Hillview Global</strong>.
           </p>
         </motion.div>
 

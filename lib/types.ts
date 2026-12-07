@@ -19,6 +19,9 @@ export interface WorkExperience {
   jobTitle: string;
   duration: string;
   url: string;
+  employmentType?: string;
+  location?: string;
+  description?: string;
 }
 
 export interface Project {

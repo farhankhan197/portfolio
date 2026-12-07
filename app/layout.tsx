@@ -18,10 +18,10 @@ import { Canvas } from "@react-three/fiber";
 
 export const metadata: Metadata = {
   title: {
-    default: "Farhan Khan | Full-Stack Developer",
+    default: "Farhan Khan | Software Engineer & Full-Stack Developer",
     template: "%s | Farhan Khan",
   },
-  description: "Third-year CS student, Full-Stack Developer, and Machine Learning Engineer building high-performance web applications and AI-driven solutions.",
+  description: "Software Engineer at CSIR-CRRI, Technical Advisor at Hillview Global, Full-Stack Developer, and Machine Learning Engineer building high-performance web applications and AI-driven solutions.",
   keywords: ["Full-Stack Developer", "Machine Learning", "React", "Next.js", "Portfolio", "Web Development"],
   authors: [{ name: "Farhan Khan" }],
   creator: "Farhan Khan",
@@ -29,8 +29,8 @@ export const metadata: Metadata = {
     type: "website",
     locale: "en_US",
     url: "https://farhankhan.vercel.app",
-    title: "Farhan Khan | Full-Stack Developer",
-    description: "Third-year CS student, Full-Stack Developer, and Machine Learning Engineer building high-performance web applications and AI-driven solutions.",
+    title: "Farhan Khan | Software Engineer & Full-Stack Developer",
+    description: "Software Engineer at CSIR-CRRI, Technical Advisor at Hillview Global, Full-Stack Developer, and Machine Learning Engineer building high-performance web applications and AI-driven solutions.",
     siteName: "Farhan Khan Portfolio",
     images: [
       {
@@ -43,8 +43,8 @@ export const metadata: Metadata = {
   },
   twitter: {
     card: "summary_large_image",
-    title: "Farhan Khan | Full-Stack Developer",
-    description: "Third-year CS student, Full-Stack Developer, and Machine Learning Engineer building high-performance web applications and AI-driven solutions.",
+    title: "Farhan Khan | Software Engineer & Full-Stack Developer",
+    description: "Software Engineer at CSIR-CRRI, Technical Advisor at Hillview Global, Full-Stack Developer, and Machine Learning Engineer building high-performance web applications and AI-driven solutions.",
     creator: "@Farhankhan_twt",
     images: ["/images/og-image.png"],
   },
