@@ -16,9 +16,8 @@ export default function ProjectCard({ project, index }: ProjectCardProps) {
       initial={{ opacity: 0, y: 16 }}
       whileInView={{ opacity: 1, y: 0 }}
       viewport={{ once: true, amount: 0.15 }}
-      whileHover={{ scale: 1.015, y: -3 }}
       transition={{ duration: 0.4, delay: index * 0.05, ease: [0.22, 1, 0.36, 1] }}
-      className="group flex flex-col md:flex-row overflow-hidden rounded-xl border border-border/80 bg-background/55 backdrop-blur-lg shadow-sm transition-colors duration-200 hover:border-foreground/25 hover:shadow-lg"
+      className="group flex flex-col md:flex-row overflow-hidden rounded-xl border border-border/80 bg-background/55 backdrop-blur-lg shadow-sm transition-colors duration-200 hover:border-foreground/50 hover:bg-background/75"
     >
       <Link
         href={project.url}
@@ -30,7 +29,7 @@ export default function ProjectCard({ project, index }: ProjectCardProps) {
           src={project.image}
           alt={project.title}
           fill
-          className="object-cover transition-transform duration-300 group-hover:scale-105"
+          className="object-cover"
         />
       </Link>
       <div className="flex flex-1 flex-col justify-between p-5 sm:p-6">
@@ -39,10 +38,10 @@ export default function ProjectCard({ project, index }: ProjectCardProps) {
             href={project.url}
             target="_blank"
             rel="noopener noreferrer"
-            className="inline-flex items-center gap-1.5 text-lg font-semibold hover:underline"
+            className="inline-flex items-center gap-1.5 text-lg font-semibold text-foreground/90 transition-colors duration-200 group-hover:text-foreground hover:underline"
           >
             <span>{project.title}</span>
-            <ArrowUpRight className="h-4 w-4 text-muted-foreground transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
+            <ArrowUpRight className="h-4 w-4 text-muted-foreground transition-colors duration-200 group-hover:text-foreground" />
           </Link>
         </div>
         <p className="text-sm text-muted-foreground mt-2 leading-relaxed flex-1">

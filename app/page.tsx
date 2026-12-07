@@ -60,7 +60,7 @@ export default function Home(): JSX.Element {
               </Link>
             </div>
 
-            <h1 className="text-3xl sm:text-4xl font-extrabold tracking-tight">
+            <h1 className="font-doto text-4xl sm:text-5xl font-extrabold tracking-wide">
               Farhan Khan
             </h1>
             <p className="font-mono text-sm text-muted-foreground mt-1.5">

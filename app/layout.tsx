@@ -1,9 +1,16 @@
 import type { Metadata } from "next";
 import { GeistSans } from "geist/font/sans";
 import { GeistMono } from "geist/font/mono";
+import { Doto } from "next/font/google";
 import "./globals.css";
 import { ThemeProvider } from "@/components/theme-provider";
 import StarfieldBackground from "@/components/StarField";
+
+const doto = Doto({
+  subsets: ["latin"],
+  display: "swap",
+  variable: "--font-doto",
+});
 
 export const metadata: Metadata = {
   metadataBase: new URL("https://farhankhan.site"),
@@ -74,7 +81,7 @@ export default function RootLayout({
 }>) {
   return (
     <>
-      <html lang="en" className={`${GeistSans.variable} ${GeistMono.variable}`} suppressHydrationWarning>
+      <html lang="en" className={`${GeistSans.variable} ${GeistMono.variable} ${doto.variable}`} suppressHydrationWarning>
         <head />
         <body className="font-sans antialiased">
           <a

@@ -33,7 +33,7 @@ export default function SkillBadge({ skill }: SkillBadgeProps) {
   const icon = skill.iconName ? (skillIcons[skill.iconName] ?? <FileText className="h-4 w-4" />) : <FileText className="h-4 w-4" />;
 
   return (
-    <div className="flex items-center gap-2 bg-muted rounded-full px-4 py-2 transition-transform hover:scale-105">
+    <div className="flex items-center gap-2 bg-muted/80 border border-border/60 text-foreground/85 rounded-full px-4 py-2 transition-colors duration-200 hover:border-foreground/45 hover:text-foreground">
       {icon}
       <span className="text-sm font-medium">{skill.name}</span>
     </div>
