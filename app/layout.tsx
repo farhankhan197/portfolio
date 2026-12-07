@@ -12,39 +12,64 @@ const doto = Doto({
   variable: "--font-doto",
 });
 
+const siteUrl = "https://farhankhan.site";
+const defaultTitle = "Farhan Khan | Software Engineer & Full-Stack Developer";
+const defaultDescription =
+  "Farhan Ahmad Khan — Software Engineer at CSIR-CRRI, Technical Advisor at Hillview Global, Full-Stack Developer, and Machine Learning Engineer building scalable web applications, Linux web servers, and AI solutions.";
+
 export const metadata: Metadata = {
-  metadataBase: new URL("https://farhankhan.site"),
+  metadataBase: new URL(siteUrl),
   alternates: {
     canonical: "/",
   },
   title: {
-    default: "Farhan Khan | Software Engineer & Full-Stack Developer",
+    default: defaultTitle,
     template: "%s | Farhan Khan",
   },
-  description: "Software Engineer at CSIR-CRRI, Technical Advisor at Hillview Global, Full-Stack Developer, and Machine Learning Engineer building high-performance web applications and AI-driven solutions.",
-  keywords: ["Full-Stack Developer", "Machine Learning", "React", "Next.js", "Portfolio", "Web Development"],
-  authors: [{ name: "Farhan Khan", url: "https://farhankhan.site" }],
-  creator: "Farhan Khan",
+  description: defaultDescription,
+  keywords: [
+    "Farhan Khan",
+    "Farhan Ahmad Khan",
+    "Software Engineer",
+    "CSIR-CRRI",
+    "Central Road Research Institute",
+    "Hillview Global",
+    "Technical Advisor",
+    "Full-Stack Developer",
+    "Machine Learning Engineer",
+    "Next.js",
+    "React",
+    "TypeScript",
+    "Node.js",
+    "Linux",
+    "Web Servers",
+    "Web Design",
+    "New Delhi",
+    "farhankhan.site",
+  ],
+  authors: [{ name: "Farhan Ahmad Khan", url: siteUrl }],
+  creator: "Farhan Ahmad Khan",
+  publisher: "Farhan Ahmad Khan",
   openGraph: {
     type: "website",
     locale: "en_US",
-    url: "https://farhankhan.site",
-    title: "Farhan Khan | Software Engineer & Full-Stack Developer",
-    description: "Software Engineer at CSIR-CRRI, Technical Advisor at Hillview Global, Full-Stack Developer, and Machine Learning Engineer building high-performance web applications and AI-driven solutions.",
-    siteName: "Farhan Khan Portfolio",
+    url: siteUrl,
+    title: defaultTitle,
+    description: defaultDescription,
+    siteName: "Starfield — Farhan Khan Portfolio",
     images: [
       {
         url: "/images/og-image.png",
         width: 1200,
         height: 630,
-        alt: "Farhan Khan Portfolio",
+        alt: "Farhan Khan — Software Engineer & Full-Stack Developer",
       },
     ],
   },
   twitter: {
     card: "summary_large_image",
-    title: "Farhan Khan | Software Engineer & Full-Stack Developer",
-    description: "Software Engineer at CSIR-CRRI, Technical Advisor at Hillview Global, Full-Stack Developer, and Machine Learning Engineer building high-performance web applications and AI-driven solutions.",
+    title: defaultTitle,
+    description: defaultDescription,
     creator: "@cybermikoshi_",
     images: ["/images/og-image.png"],
   },
@@ -73,6 +98,75 @@ export const metadata: Metadata = {
   manifest: "/site.webmanifest",
 };
 
+const jsonLd = {
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "Person",
+      "@id": `${siteUrl}/#person`,
+      name: "Farhan Ahmad Khan",
+      alternateName: "Farhan Khan",
+      url: siteUrl,
+      image: `${siteUrl}/images/iyel4h.jpg`,
+      jobTitle: "Software Engineer",
+      description: defaultDescription,
+      email: "mailto:farhankhan.code@gmail.com",
+      address: {
+        "@type": "PostalAddress",
+        addressLocality: "New Delhi",
+        addressCountry: "IN",
+      },
+      worksFor: [
+        {
+          "@type": "Organization",
+          name: "Central Road Research Institute (CSIR-CRRI)",
+          url: "https://crridom.gov.in",
+        },
+        {
+          "@type": "Organization",
+          name: "Hillview Global",
+          url: "http://www.hillviewglobalfin.com",
+        },
+      ],
+      alumniOf: {
+        "@type": "CollegeOrUniversity",
+        name: "Rajiv Gandhi Proudyogiki Vishwavidyalaya (R.G.P.V)",
+      },
+      sameAs: [
+        "https://github.com/farhankhan197",
+        "https://www.linkedin.com/in/farhan-khan-71a857296/",
+        "https://x.com/cybermikoshi_",
+        "https://leetcode.com/farhankhan19",
+        "https://www.instagram.com/musunoa/",
+      ],
+      knowsAbout: [
+        "Software Design",
+        "Web Design",
+        "Linux",
+        "Web Servers",
+        "Next.js",
+        "React",
+        "TypeScript",
+        "Node.js",
+        "Python",
+        "PostgreSQL",
+        "MongoDB",
+        "Machine Learning",
+        "Retrieval-Augmented Generation",
+      ],
+    },
+    {
+      "@type": "WebSite",
+      "@id": `${siteUrl}/#website`,
+      url: siteUrl,
+      name: "Starfield — Farhan Khan",
+      description: defaultDescription,
+      publisher: {
+        "@id": `${siteUrl}/#person`,
+      },
+    },
+  ],
+};
 
 export default function RootLayout({
   children,
@@ -80,29 +174,34 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <>
-      <html lang="en" className={`${GeistSans.variable} ${GeistMono.variable} ${doto.variable}`} suppressHydrationWarning>
-        <head />
-        <body className="font-sans antialiased">
-          <a
-            href="#main-content"
-            className="sr-only focus:not-sr-only focus:absolute focus:top-4 focus:left-4 focus:z-50 focus:px-4 focus:py-2 focus:bg-white focus:text-black focus:rounded"
-          >
-            Skip to content
-          </a>
-          <ThemeProvider
-            attribute="class"
-            defaultTheme="dark"
-            disableTransitionOnChange
-          >
-            <StarfieldBackground />
-            
-            <div id="main-content">
-              {children}
-            </div>
-          </ThemeProvider>
-        </body>
-      </html>
-    </>
+    <html
+      lang="en"
+      className={`${GeistSans.variable} ${GeistMono.variable} ${doto.variable}`}
+      suppressHydrationWarning
+    >
+      <head />
+      <body className="font-sans antialiased">
+        <script
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{
+            __html: JSON.stringify(jsonLd).replace(/</g, "\\u003c"),
+          }}
+        />
+        <a
+          href="#main-content"
+          className="sr-only focus:not-sr-only focus:absolute focus:top-4 focus:left-4 focus:z-50 focus:px-4 focus:py-2 focus:bg-white focus:text-black focus:rounded"
+        >
+          Skip to content
+        </a>
+        <ThemeProvider
+          attribute="class"
+          defaultTheme="dark"
+          disableTransitionOnChange
+        >
+          <StarfieldBackground />
+          <div id="main-content">{children}</div>
+        </ThemeProvider>
+      </body>
+    </html>
   );
 }

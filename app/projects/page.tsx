@@ -1,39 +1,59 @@
-"use client";
-import { JSX } from "react";
-import { motion } from "framer-motion";
-import NavBar from "@/components/Navbar";
-import Footer from "@/components/Footer";
-import ProjectCard from "@/components/ProjectCard";
+import type { Metadata } from "next";
+import ProjectsView from "@/components/views/ProjectsView";
 import { projects } from "@/lib/data";
 
-export default function Projects(): JSX.Element {
+const title = "Projects";
+const description =
+  "Selected projects by Farhan Khan: Ghost (AI PR attribution), Alexandria (19,000+ question RAG bank), Retail Radar, Vizack Enterprises, Faucix, and AR Cloud Kitchen.";
+
+export const metadata: Metadata = {
+  title,
+  description,
+  alternates: {
+    canonical: "/projects",
+  },
+  openGraph: {
+    title: `${title} | Farhan Khan`,
+    description,
+    url: "https://farhankhan.site/projects",
+    images: ["/images/og-image.png"],
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: `${title} | Farhan Khan`,
+    description,
+    images: ["/images/og-image.png"],
+  },
+};
+
+const projectsJsonLd = {
+  "@context": "https://schema.org",
+  "@type": "CollectionPage",
+  name: "Projects | Farhan Khan",
+  description,
+  url: "https://farhankhan.site/projects",
+  mainEntity: {
+    "@type": "ItemList",
+    itemListElement: projects.map((project, index) => ({
+      "@type": "ListItem",
+      position: index + 1,
+      name: project.title,
+      description: project.description,
+      url: project.url,
+    })),
+  },
+};
+
+export default function ProjectsPage() {
   return (
-    <div className="min-h-screen flex flex-col items-center pt-6 bg-transparent text-foreground">
-      <NavBar />
-
-      <main className="w-full max-w-[59rem] px-6 flex-1 mt-24">
-        <motion.div
-          initial={{ opacity: 0, y: 16 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.6 }}
-          className="text-center mb-10"
-        >
-          <h1 className="text-3xl sm:text-4xl font-extrabold tracking-tight">
-            Projects
-          </h1>
-          <p className="text-base sm:text-lg text-muted-foreground mt-2 max-w-xl mx-auto">
-            Full-stack web applications, AI/RAG tools, and production client platforms.
-          </p>
-        </motion.div>
-
-        <div className="grid grid-cols-1 gap-6">
-          {projects.map((project, index) => (
-            <ProjectCard key={project.title} project={project} index={index} />
-          ))}
-        </div>
-      </main>
-
-      <Footer />
-    </div>
+    <>
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{
+          __html: JSON.stringify(projectsJsonLd).replace(/</g, "\\u003c"),
+        }}
+      />
+      <ProjectsView />
+    </>
   );
 }

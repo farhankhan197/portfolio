@@ -17,10 +17,6 @@ export const getSocialIcon = (iconName?: string) => {
   }
 };
 
-export const getSkillIcon = (skillName?: string) => {
-  return <GithubIcon className="h-5 w-5" />;
-};
-
 export const navItems: NavItem[] = [
   { name: "About", path: "/about" },
   { name: "Projects", path: "/projects" },

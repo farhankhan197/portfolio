@@ -30,6 +30,7 @@ export default function ProjectCard({ project, index }: ProjectCardProps) {
           src={project.image}
           alt={project.title}
           fill
+          sizes="(max-width: 768px) 100vw, 288px"
           className="object-cover"
         />
       </Link>
