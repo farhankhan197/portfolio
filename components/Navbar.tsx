@@ -45,9 +45,9 @@ export default function Navbar() {
           >
             <Link
               href="/"
-              className="font-mono text-sm font-semibold text-foreground shining-text tracking-tight"
+              className="text-base font-semibold text-foreground shining-text tracking-wide"
             >
-              farhankhan.site
+              Starfield
             </Link>
           </motion.div>
 
