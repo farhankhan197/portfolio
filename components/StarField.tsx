@@ -9,6 +9,9 @@ const StarfieldBackground = () => {
   const [isWarping, setIsWarping] = useState(false);
   const [reducedMotion, setReducedMotion] = useState(false);
   const canvasRef = useRef<HTMLCanvasElement>(null);
+  const idleMeasureRef = useRef<HTMLSpanElement>(null);
+  const warpingMeasureRef = useRef<HTMLSpanElement>(null);
+  const [labelWidths, setLabelWidths] = useState<{ idle: number; warping: number } | null>(null);
   const { resolvedTheme } = useTheme();
   const animationFrameId = useRef<number | null>(null);
   const slowdownFrameId = useRef<number | null>(null);
@@ -21,6 +24,22 @@ const StarfieldBackground = () => {
     mediaQuery.addEventListener("change", onMotionChange);
     return () => mediaQuery.removeEventListener("change", onMotionChange);
   }, []);
+
+  useEffect(() => {
+    if (!mounted || reducedMotion) return;
+
+    const measure = () => {
+      if (idleMeasureRef.current && warpingMeasureRef.current) {
+        setLabelWidths({
+          idle: Math.ceil(idleMeasureRef.current.getBoundingClientRect().width),
+          warping: Math.ceil(warpingMeasureRef.current.getBoundingClientRect().width),
+        });
+      }
+    };
+
+    measure();
+    document.fonts?.ready.then(measure);
+  }, [mounted, reducedMotion]);
 
   useEffect(() => {
     if (!mounted) return;
@@ -261,41 +280,60 @@ const StarfieldBackground = () => {
         style={{ zIndex: -1 }}
       />
       {!reducedMotion && (
-        <motion.div
-          layout
-          transition={{ type: "spring", stiffness: 380, damping: 28 }}
-          aria-hidden="true"
-          className={`hidden md:inline-flex items-center gap-2 fixed bottom-4 right-5 z-10 pointer-events-none font-mono text-[11px] backdrop-blur-md border rounded-full px-3 py-1 overflow-hidden transition-colors duration-200 ${
-            isWarping
-              ? "text-foreground bg-background/85 border-sky-400/50 shadow-[0_0_16px_rgba(56,189,248,0.2)]"
-              : "text-muted-foreground/80 bg-background/65 border-foreground/20"
-          }`}
-        >
-          <span className="relative flex h-2 w-2 shrink-0">
-            {isWarping && (
-              <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-sky-400 opacity-75" />
-            )}
-            <span
-              className={`relative inline-flex rounded-full h-2 w-2 transition-colors duration-200 ${
-                isWarping
-                  ? "bg-sky-400 shadow-[0_0_8px_rgba(56,189,248,0.8)]"
-                  : "bg-muted-foreground/60"
-              }`}
-            />
+        <>
+          <span
+            aria-hidden="true"
+            className="hidden md:inline-block fixed -top-96 left-0 pointer-events-none opacity-0 font-mono text-[11px] whitespace-nowrap"
+          >
+            <span ref={idleMeasureRef}>Hold anywhere to warp</span>
+            <span ref={warpingMeasureRef}>Warping...</span>
           </span>
-          <AnimatePresence mode="wait" initial={false}>
-            <motion.span
-              key={isWarping ? "warping" : "idle"}
-              initial={{ opacity: 0, y: 6, filter: "blur(3px)" }}
-              animate={{ opacity: 1, y: 0, filter: "blur(0px)" }}
-              exit={{ opacity: 0, y: -6, filter: "blur(3px)" }}
-              transition={{ duration: 0.18, ease: [0.22, 1, 0.36, 1] }}
-              className="whitespace-nowrap"
+
+          <div
+            aria-hidden="true"
+            className={`hidden md:inline-flex items-center gap-2 fixed bottom-4 right-5 z-10 pointer-events-none font-mono text-[11px] backdrop-blur-md border rounded-full px-3 py-1 transition-colors duration-200 ${
+              isWarping
+                ? "text-foreground bg-background/85 border-sky-400/50 shadow-[0_0_16px_rgba(56,189,248,0.2)]"
+                : "text-muted-foreground/80 bg-background/65 border-foreground/20"
+            }`}
+          >
+            <span className="relative flex h-2 w-2 shrink-0">
+              {isWarping && (
+                <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-sky-400 opacity-75" />
+              )}
+              <span
+                className={`relative inline-flex rounded-full h-2 w-2 transition-colors duration-200 ${
+                  isWarping
+                    ? "bg-sky-400 shadow-[0_0_8px_rgba(56,189,248,0.8)]"
+                    : "bg-muted-foreground/60"
+                }`}
+              />
+            </span>
+            <motion.div
+              initial={false}
+              animate={
+                labelWidths
+                  ? { width: isWarping ? labelWidths.warping : labelWidths.idle }
+                  : undefined
+              }
+              transition={{ type: "spring", stiffness: 300, damping: 28 }}
+              className="relative overflow-hidden h-4 flex items-center"
             >
-              {isWarping ? "Warping..." : "Hold anywhere to warp"}
-            </motion.span>
-          </AnimatePresence>
-        </motion.div>
+              <AnimatePresence mode="popLayout" initial={false}>
+                <motion.span
+                  key={isWarping ? "warping" : "idle"}
+                  initial={{ opacity: 0, y: 8, filter: "blur(3px)" }}
+                  animate={{ opacity: 1, y: 0, filter: "blur(0px)" }}
+                  exit={{ opacity: 0, y: -8, filter: "blur(3px)" }}
+                  transition={{ duration: 0.2, ease: [0.22, 1, 0.36, 1] }}
+                  className="whitespace-nowrap inline-block"
+                >
+                  {isWarping ? "Warping..." : "Hold anywhere to warp"}
+                </motion.span>
+              </AnimatePresence>
+            </motion.div>
+          </div>
+        </>
       )}
     </>
   );
