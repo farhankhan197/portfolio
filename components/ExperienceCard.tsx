@@ -1,8 +1,9 @@
 "use client";
+import { useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
-import { motion } from "framer-motion";
-import { ArrowUpRight } from "lucide-react";
+import { AnimatePresence, motion } from "framer-motion";
+import { ArrowUpRight, ChevronDown } from "lucide-react";
 import { WorkExperience } from "@/lib/types";
 
 interface ExperienceCardProps {
@@ -11,8 +12,10 @@ interface ExperienceCardProps {
 }
 
 export default function ExperienceCard({ experience, index }: ExperienceCardProps) {
+  const [isExpanded, setIsExpanded] = useState(false);
   const isPresent = experience.duration.toLowerCase().includes("present");
   const hasExternalUrl = Boolean(experience.url && experience.url !== "#");
+  const hasHighlights = Boolean(experience.highlights && experience.highlights.length > 0);
 
   return (
     <motion.article
@@ -77,6 +80,59 @@ export default function ExperienceCard({ experience, index }: ExperienceCardProp
                 {experience.description}
               </p>
             )}
+
+            {(experience.techStack?.length || hasHighlights) && (
+              <div className="mt-3 flex flex-wrap items-center justify-between gap-2">
+                {experience.techStack && experience.techStack.length > 0 ? (
+                  <div className="flex flex-wrap gap-1.5">
+                    {experience.techStack.map((tech) => (
+                      <span
+                        key={tech}
+                        className="font-mono text-[11px] bg-muted/80 text-muted-foreground border border-border/60 rounded-md px-2 py-0.5"
+                      >
+                        {tech}
+                      </span>
+                    ))}
+                  </div>
+                ) : (
+                  <span />
+                )}
+
+                {hasHighlights && (
+                  <button
+                    type="button"
+                    onClick={() => setIsExpanded((prev) => !prev)}
+                    aria-expanded={isExpanded}
+                    className="inline-flex items-center gap-1 font-mono text-xs text-muted-foreground hover:text-foreground transition-colors cursor-pointer"
+                  >
+                    <span>{isExpanded ? "Hide details" : "Details"}</span>
+                    <ChevronDown
+                      className={`h-3.5 w-3.5 transition-transform duration-200 ${
+                        isExpanded ? "rotate-180" : ""
+                      }`}
+                    />
+                  </button>
+                )}
+              </div>
+            )}
+
+            <AnimatePresence initial={false}>
+              {isExpanded && hasHighlights && (
+                <motion.ul
+                  initial={{ opacity: 0, height: 0 }}
+                  animate={{ opacity: 1, height: "auto" }}
+                  exit={{ opacity: 0, height: 0 }}
+                  transition={{ duration: 0.22, ease: "easeInOut" }}
+                  className="overflow-hidden mt-3 pt-3 border-t border-border/60 space-y-1.5 list-disc pl-4 text-sm text-muted-foreground"
+                >
+                  {experience.highlights?.map((item) => (
+                    <li key={item} className="leading-relaxed">
+                      {item}
+                    </li>
+                  ))}
+                </motion.ul>
+              )}
+            </AnimatePresence>
           </div>
         </div>
       </div>

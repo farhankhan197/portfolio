@@ -48,8 +48,13 @@ export const projects: Project[] = [
     title: "Ghost",
     description: "AI source attribution and final PR diff enforcement for open source projects.",
     url: "https://ghost.farhankhan.site",
+    githubUrl: "https://github.com/farhankhan197/ghost",
     image: "/images/ghost-site.png",
     techStack: ["Next.js", "C++", "Git"],
+    highlights: [
+      "Tracks AI-assisted vs. human-authored code attribution across repository history",
+      "Enforces final PR diff attribution checks for open-source maintainers",
+    ],
   },
   {
     title: "Alexandria",
@@ -57,6 +62,10 @@ export const projects: Project[] = [
     url: "https://alexandria-vert.vercel.app",
     image: "/images/alexandria.png",
     techStack: ["Next.js", "Python", "Postgres", "LlamaIndex"],
+    highlights: [
+      "Indexes 19,000+ engineering questions and 150+ exam papers with semantic RAG search",
+      "Provides topic-level exploration and AI-powered mock paper generation",
+    ],
   },
   {
     title: "Retail Radar",
@@ -64,20 +73,34 @@ export const projects: Project[] = [
     url: "https://retailradar.farhankhan.site",
     image: "/images/retail-radar.png",
     techStack: ["Next.js", "Node.js", "MongoDB", "Tailwind CSS"],
+    highlights: [
+      "Real-time inventory tracking with JWT-authenticated operations dashboard",
+      "Full-stack REST API backend backed by Node.js, Express, and MongoDB",
+    ],
   },
   {
     title: "Vizack Enterprises",
     description: "Production business website featuring a custom CMS and technical SEO optimization.",
     url: "https://vizackenterprises.com",
+    githubUrl: "https://github.com/farhankhan197/vizack.com-farhan",
     image: "/images/vizack.png",
     techStack: ["Next.js", "React", "CMS", "SEO"],
+    highlights: [
+      "Custom CMS workflow and responsive Next.js architecture for easy content updates",
+      "Technical SEO optimization improving search indexing and client visibility",
+    ],
   },
   {
     title: "Faucix",
     description: "Premium sanitaryware and bathware manufacturer website with product catalog.",
     url: "https://faucix.devian.in",
+    githubUrl: "https://github.com/farhankhan197/faucix",
     image: "/images/faucix.png",
     techStack: ["Next.js", "Tailwind CSS"],
+    highlights: [
+      "Structured product catalog showcase for sanitaryware and bathware collections",
+      "Responsive Tailwind CSS UI built for fast browsing across desktop and mobile",
+    ],
   },
   {
     title: "AR Cloud Kitchen",
@@ -85,6 +108,10 @@ export const projects: Project[] = [
     url: "https://arcloudkitchen.devian.in",
     image: "/images/ar-cloud-kitchen.png",
     techStack: ["Next.js", "Tailwind CSS"],
+    highlights: [
+      "Interactive digital menu and streamlined online ordering integration",
+      "Brand-focused storefront engineered with Next.js and Tailwind CSS",
+    ],
   },
 ];
 
@@ -108,6 +135,12 @@ export const workExperience: WorkExperience[] = [
     location: "Delhi, India · On-site",
     description:
       "Building responsive web applications, Linux-based web servers, and internal software systems with a focus on software & web design.",
+    techStack: ["Linux", "Web Servers", "Web Design", "Software Design", "Next.js"],
+    highlights: [
+      "Designing and developing responsive web applications and internal software systems with a focus on clean software architecture and web design",
+      "Configuring, deploying, and maintaining Linux-based web servers and full-stack modules to support research workflows and institutional tooling",
+      "Collaborating across web design, implementation, code reviews, and iterative deployment to ensure system reliability",
+    ],
     url: "https://crridom.gov.in",
   },
   {
@@ -119,6 +152,11 @@ export const workExperience: WorkExperience[] = [
     location: "Delhi, India · Remote",
     description:
       "Advising on system architecture, stack selection, software design, and scalable full-stack web engineering practices.",
+    techStack: ["System Architecture", "Software Design", "Full-Stack Web", "API Workflows"],
+    highlights: [
+      "Advising on system architecture, technology stack selection, and scalable full-stack web engineering practices",
+      "Reviewing software design, API workflows, and deployment strategies to improve maintainability and delivery speed",
+    ],
     url: "http://www.hillviewglobalfin.com",
   },
   {
@@ -126,6 +164,12 @@ export const workExperience: WorkExperience[] = [
     logo: "/images/edslash_logo.png",
     jobTitle: "Full Stack Developer",
     duration: "Apr 2025 - Jun 2025",
+    techStack: ["Node.js", "Express", "REST APIs", "SDLC"],
+    highlights: [
+      "Designed and developed RESTful APIs using Node.js and Express to handle structured data workflows",
+      "Optimized request handling and routing logic, improving backend response efficiency and reducing latency",
+      "Implemented structured error handling and logging across the full SDLC, including testing and deployment",
+    ],
     url: "https://edslash.com",
   },
   {
@@ -133,6 +177,12 @@ export const workExperience: WorkExperience[] = [
     logo: "/images/vizack_logo.jpg",
     jobTitle: "Full Stack Developer",
     duration: "Jan 2024 - Mar 2024",
+    techStack: ["Next.js", "React", "SEO", "Frontend"],
+    highlights: [
+      "Built a responsive and scalable web application using Next.js and modern frontend practices",
+      "Implemented SEO optimization and maintainable architecture, improving website visibility and search indexing",
+      "Collaborated with stakeholders through iterative feedback cycles to deliver a polished production product",
+    ],
     url: "https://vizackenterprises.com",
   },
   {
@@ -140,6 +190,11 @@ export const workExperience: WorkExperience[] = [
     logo: "/images/spark_club_logo.jpg",
     jobTitle: "Founder",
     duration: "Apr 2024 - Apr 2026",
+    techStack: ["Community", "Workshops", "Mentorship"],
+    highlights: [
+      "Established and grew a community of 30+ student developers, organizing coding sessions, technical discussions, and peer learning",
+      "Coordinated collaborative technical projects and hands-on workshops to build practical engineering skills",
+    ],
     url: "https://chat.whatsapp.com/L1TnMG7ntdw87JRw6vpovO",
   },
 ];

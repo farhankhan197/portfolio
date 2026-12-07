@@ -3,6 +3,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { motion } from "framer-motion";
 import { ArrowUpRight } from "lucide-react";
+import GithubIcon from "@/components/GithubIcon";
 import { Project } from "@/lib/types";
 
 interface ProjectCardProps {
@@ -33,20 +34,47 @@ export default function ProjectCard({ project, index }: ProjectCardProps) {
         />
       </Link>
       <div className="flex flex-1 flex-col justify-between p-5 sm:p-6">
-        <div className="flex items-start justify-between gap-2">
-          <Link
-            href={project.url}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="inline-flex items-center gap-1.5 text-lg font-semibold text-foreground/90 transition-colors duration-200 group-hover:text-foreground hover:underline"
-          >
-            <span>{project.title}</span>
-            <ArrowUpRight className="h-4 w-4 text-muted-foreground transition-colors duration-200 group-hover:text-foreground" />
-          </Link>
+        <div>
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <Link
+              href={project.url}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex items-center gap-1.5 text-lg font-semibold text-foreground/90 transition-colors duration-200 group-hover:text-foreground hover:underline"
+            >
+              <span>{project.title}</span>
+              <ArrowUpRight className="h-4 w-4 text-muted-foreground transition-colors duration-200 group-hover:text-foreground" />
+            </Link>
+
+            {project.githubUrl && (
+              <Link
+                href={project.githubUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                aria-label={`${project.title} GitHub repository`}
+                className="inline-flex items-center gap-1.5 rounded-md border border-border/70 bg-muted/60 px-2.5 py-1 font-mono text-xs text-muted-foreground transition-colors hover:border-foreground/45 hover:text-foreground"
+              >
+                <GithubIcon size={14} className="h-3.5 w-3.5" />
+                <span>Repo</span>
+              </Link>
+            )}
+          </div>
+
+          <p className="text-sm text-muted-foreground mt-2 leading-relaxed">
+            {project.description}
+          </p>
+
+          {project.highlights && project.highlights.length > 0 && (
+            <ul className="mt-2.5 space-y-1 list-disc pl-4 text-xs text-muted-foreground/90">
+              {project.highlights.map((item) => (
+                <li key={item} className="leading-relaxed">
+                  {item}
+                </li>
+              ))}
+            </ul>
+          )}
         </div>
-        <p className="text-sm text-muted-foreground mt-2 leading-relaxed flex-1">
-          {project.description}
-        </p>
+
         {project.techStack && project.techStack.length > 0 && (
           <div className="flex flex-wrap gap-1.5 mt-4">
             {project.techStack.map((tech) => (

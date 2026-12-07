@@ -22,14 +22,18 @@ export interface WorkExperience {
   employmentType?: string;
   location?: string;
   description?: string;
+  highlights?: string[];
+  techStack?: string[];
 }
 
 export interface Project {
   title: string;
   description: string;
   url: string;
+  githubUrl?: string;
   image: string;
   techStack?: string[];
+  highlights?: string[];
 }
 
 export interface NavItem {
