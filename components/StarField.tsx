@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import { useTheme } from "next-themes";
+import { AnimatePresence, motion } from "framer-motion";
 
 const StarfieldBackground = () => {
   const [mounted, setMounted] = useState(false);
@@ -260,21 +261,41 @@ const StarfieldBackground = () => {
         style={{ zIndex: -1 }}
       />
       {!reducedMotion && (
-        <div
+        <motion.div
+          layout
+          transition={{ type: "spring", stiffness: 380, damping: 28 }}
           aria-hidden="true"
-          className={`hidden md:inline-flex items-center gap-1.5 fixed bottom-4 right-5 z-10 pointer-events-none font-mono text-[11px] backdrop-blur-sm border rounded-full px-3 py-1 transition-colors duration-200 ${
+          className={`hidden md:inline-flex items-center gap-2 fixed bottom-4 right-5 z-10 pointer-events-none font-mono text-[11px] backdrop-blur-md border rounded-full px-3 py-1 overflow-hidden transition-colors duration-200 ${
             isWarping
-              ? "text-foreground bg-background/80 border-foreground/40"
-              : "text-muted-foreground/75 bg-background/60 border-foreground/15"
+              ? "text-foreground bg-background/85 border-sky-400/50 shadow-[0_0_16px_rgba(56,189,248,0.2)]"
+              : "text-muted-foreground/80 bg-background/65 border-foreground/20"
           }`}
         >
-          <span
-            className={`h-1.5 w-1.5 rounded-full transition-colors ${
-              isWarping ? "bg-sky-400" : "bg-muted-foreground/60"
-            }`}
-          />
-          {isWarping ? "Warping..." : "Hold anywhere to warp"}
-        </div>
+          <span className="relative flex h-2 w-2 shrink-0">
+            {isWarping && (
+              <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-sky-400 opacity-75" />
+            )}
+            <span
+              className={`relative inline-flex rounded-full h-2 w-2 transition-colors duration-200 ${
+                isWarping
+                  ? "bg-sky-400 shadow-[0_0_8px_rgba(56,189,248,0.8)]"
+                  : "bg-muted-foreground/60"
+              }`}
+            />
+          </span>
+          <AnimatePresence mode="wait" initial={false}>
+            <motion.span
+              key={isWarping ? "warping" : "idle"}
+              initial={{ opacity: 0, y: 6, filter: "blur(3px)" }}
+              animate={{ opacity: 1, y: 0, filter: "blur(0px)" }}
+              exit={{ opacity: 0, y: -6, filter: "blur(3px)" }}
+              transition={{ duration: 0.18, ease: [0.22, 1, 0.36, 1] }}
+              className="whitespace-nowrap"
+            >
+              {isWarping ? "Warping..." : "Hold anywhere to warp"}
+            </motion.span>
+          </AnimatePresence>
+        </motion.div>
       )}
     </>
   );
