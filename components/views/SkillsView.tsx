@@ -15,7 +15,7 @@ export default function SkillsView(): JSX.Element {
         className="skills w-full max-w-[59rem] px-6 flex-1 mt-24"
       >
         <div className="text-center mb-10">
-          <Planet />
+          <Planet moon="Io" />
           <span className="world-name">Io</span>
           <h1 className="text-3xl sm:text-4xl font-extrabold tracking-tight">
             Skills

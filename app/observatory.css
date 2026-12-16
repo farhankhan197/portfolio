@@ -399,18 +399,19 @@ html:not([data-warp]) .sky:hover .planet {
   flex-direction: column-reverse;
   --diameter: clamp(8px, 0.7vw, 11px);
 }
+[data-world="Europa"] { --terrain: url("/moons/europa.webp"); }
+[data-world="Ganymede"] { --terrain: url("/moons/ganymede.webp"); }
+[data-world="Io"] { --terrain: url("/moons/io.webp"); }
+[data-world] {
+  background: #151515 var(--terrain) center / cover no-repeat;
+  border-radius: 50%;
+  box-shadow: 0 0 0 1px #8884, 0 0 28px #8882;
+}
 .satellite {
   position: relative;
   width: var(--diameter);
   aspect-ratio: 1;
   border-radius: 50%;
-  background: radial-gradient(
-    circle at 28% 21%,
-    #fff,
-    #bcbcbc 18%,
-    #404040 48%,
-    #131313 70%
-  );
   box-shadow: 0 0 16px #ffffff30;
   transition: transform 350ms ease-out, box-shadow 350ms;
 }
@@ -475,22 +476,66 @@ html:not([data-warp]) .sky:hover .planet {
   color: var(--foreground);
   letter-spacing: 0.3em;
 }
-@media (min-width: 768px) {
-  :is(.projects, .skills, .about) .world-name {
-    position: absolute;
-    top: calc(100% + 6px);
-    right: 0;
-    width: 29%;
-    text-align: center;
-  }
-  .about .world-name {
-    width: 34%;
-    top: 94%;
-  }
+.moon-flight {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 320px;
+  height: 320px;
+  z-index: 35;
+  pointer-events: none;
+  will-change: transform;
+}
+.destination {
+  position: absolute;
+  width: var(--globe-size);
+  aspect-ratio: 1;
+  top: var(--globe-top);
+  right: 4%;
+  overflow: hidden;
+}
+.destination .planet-surface {
+  width: 100%;
+  height: 100%;
+}
+.destination + .world-name {
+  position: absolute;
+  top: calc(var(--globe-top) + var(--globe-size) + 10px);
+  right: 4%;
+  width: var(--globe-size);
+  text-align: center;
+}
+.projects > div:first-child,
+.skills > div:first-child,
+.about > section:first-child {
+  position: relative;
+  --globe-size: clamp(132px, 13vw, 172px);
+  --globe-top: 0px;
+  min-height: calc(var(--globe-size) + 30px);
+}
+.about > section:first-child {
+  --globe-size: clamp(176px, 19vw, 232px);
+  --globe-top: calc(46% - var(--globe-size) / 2);
 }
 @media (max-width: 767px) {
-  :is(.projects, .skills, .about) .world-name {
-    margin-bottom: 8px;
+  .projects > div:first-child,
+  .skills > div:first-child,
+  .about > section:first-child {
+    --globe-size: clamp(70px, 21vw, 104px);
+    --globe-top: 0px;
+  }
+  .destination, .destination + .world-name {
+    right: 0;
+  }
+  .destination + .world-name {
+    font-size: 10px;
+    letter-spacing: 0.1em;
+  }
+  :is(.projects, .skills, .about) h1 {
+    font-size: min(11vw, 58px);
+    display: flex;
+    align-items: center;
+    min-height: calc(var(--globe-size) + 14px);
   }
   .moon .world-name {
     font-size: 10px;
@@ -954,9 +999,6 @@ footer a {
   }
 }
 @media (max-width: 767px) {
-  :is(.projects, .skills, .about) .planet {
-    display: none;
-  }
   .sky {
     order: 1;
     margin-top: 8px;
@@ -966,25 +1008,8 @@ footer a {
   }
 }
 @media (min-width: 768px) {
-  .projects > div:first-child,
-  .skills > div:first-child,
-  .about > section:first-child {
-    position: relative;
-  }
-  :is(.projects, .skills, .about) .planet {
-    width: 29%;
-    height: 100%;
-    left: auto;
-  }
   :is(.projects, .skills) > div:first-child p {
     width: 68%;
-  }
-  .skills .planet {
-    transform: rotate(55deg);
-  }
-  .about .planet {
-    width: 34%;
-    transform: rotate(-25deg);
   }
   .about > section:first-child p {
     width: 64%;

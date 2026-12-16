@@ -44,16 +44,32 @@ async function cloudMap() {
 
 let clouds: Promise<Uint8Array> | undefined;
 
-export async function createSurface(canvas: HTMLCanvasElement) {
+async function terrainMap(name: string) {
+  const image = new Image();
+  image.src = `/moons/${name.toLowerCase()}-map.webp`;
+  await image.decode();
+  const source = document.createElement("canvas");
+  source.width = columns;
+  source.height = rows;
+  const ctx = source.getContext("2d")!;
+  ctx.drawImage(image, 0, 0);
+  const pixels = ctx.getImageData(0, 0, columns, rows).data;
+  const map = new Uint8Array(columns * rows);
+  for (let i = 0; i < map.length; i++) map[i] = pixels[i * 4];
+  return map;
+}
+
+export async function createSurface(canvas: HTMLCanvasElement, moon?: string) {
   const ctx = canvas.getContext("2d");
   if (!ctx) return;
   const size = Math.min(384, Math.ceil(Math.min(canvas.clientWidth, canvas.clientHeight) * 1.5));
   if (!size) return;
   canvas.width = canvas.height = size;
-  const texture = await (clouds ??= cloudMap());
+  const texture = await (moon ? terrainMap(moon) : (clouds ??= cloudMap()));
   const frame = ctx.createImageData(size, size);
   const samples = new Uint32Array(size * size);
   const light = new Float32Array(size * size);
+  const base = new Uint8Array(size * size);
 
   // The camera, sunlight and ring shadow stay fixed as longitude advances.
   for (let i = 0; i < samples.length; i++) {
@@ -66,17 +82,24 @@ export async function createSurface(canvas: HTMLCanvasElement) {
     const x = u * 0.914 - v * 0.406;
     const y = u * 0.406 + v * 0.914;
     const z = Math.sqrt(Math.max(0, 1 - u * u - v * v));
-    const sun = -0.29 * x - 0.91 * y + 0.16 * z;
-    if (!z || sun <= 0) continue;
+    const sun = -0.29 * x - 0.91 * y + (moon ? 0.42 : 0.16) * z;
+    if (!z || (!moon && sun <= 0)) continue;
 
     // Leave the original foreground rings and limb visible.
     const ring = Math.sqrt(x * x + y * y / 0.046);
-    const gap = y > 0 ? Math.max(0, 1.14 - ring, ring - 2.11) : 1;
+    const gap = !moon && y > 0 ? Math.max(0, 1.14 - ring, ring - 2.11) : 1;
     if (!gap) continue;
     const latitude = y * 0.977 + z * 0.214;
     const longitude = Math.atan2(x, z * 0.977 - y * 0.214);
     const row = Math.min(rows - 1, Math.floor((latitude + 1) * rows / 2));
     samples[i] = row * columns + Math.floor((longitude / (2 * Math.PI) + 0.5) * columns);
+    if (moon) {
+      light[i] = 0.13 + 0.96 * Math.max(0, sun) ** 0.68;
+      base[i] = 9 + 54 * (1 - z) ** 4;
+      frame.data[4 * i + 3] = 255;
+      continue;
+    }
+    base[i] = 14;
     const shadow = y - 0.21 * z;
     light[i] = sun ** 0.67 * (shadow > -0.38 && shadow < -0.29 ? 0.72 : 1);
     frame.data[4 * i + 3] = 230 * Math.min(1, z * 3, gap * 8, sun * 6);
@@ -92,7 +115,9 @@ export async function createSurface(canvas: HTMLCanvasElement) {
       const x = (samples[i] + shift) & (columns - 1);
       const a = texture[row + x];
       const b = texture[row + ((x + 1) & (columns - 1))];
-      const value = 14 + (a + (b - a) * blend) * light[i];
+      const albedo = a + (b - a) * blend;
+      const glow = moon === "Io" ? Math.max(0, albedo - 115) * 1.1 : 0;
+      const value = base[i] + albedo * light[i] + glow;
       frame.data[i * 4] = frame.data[i * 4 + 1] = frame.data[i * 4 + 2] = value;
     }
     ctx.putImageData(frame, 0, 0);

@@ -5,7 +5,9 @@ import { useEffect, useId, useRef } from "react";
 // Radii are in the original 1600 × 1120 illustration's coordinate system.
 const tracks = [443, 479, 495, 516, 539, 562, 581, 601, 627, 650, 672, 691, 712, 755];
 
-export default function Planet() {
+export type Moon = "Europa" | "Ganymede" | "Io";
+
+export default function Planet({ moon }: { moon?: Moon }) {
   const mask = useId();
   const surface = useRef<HTMLCanvasElement>(null);
 
@@ -44,7 +46,7 @@ export default function Planet() {
           );
           await entrance?.finished;
           if (disposed) return;
-          render = await createSurface(canvas);
+          render = await createSurface(canvas, moon);
           if (!disposed && render) {
             render(0);
             canvas.classList.add("ready");
@@ -73,7 +75,15 @@ export default function Planet() {
       document.removeEventListener("visibilitychange", update);
       reduce.removeEventListener("change", update);
     };
-  }, []);
+  }, [moon]);
+
+  if (moon) {
+    return (
+      <div className="destination" data-world={moon} aria-hidden="true">
+        <canvas ref={surface} className="planet-surface" />
+      </div>
+    );
+  }
 
   return (
     <div className="planet" aria-hidden="true">

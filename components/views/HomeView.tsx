@@ -42,7 +42,7 @@ export default function HomeView(): JSX.Element {
               { moon: "Io", page: "Skills", href: "/skills" },
             ].map(({ moon, page, href }) => (
               <Link key={moon} className="moon" href={href} aria-label={`${moon} — ${page}`}>
-                <span className="satellite" />
+                <span className="satellite" data-world={moon} />
                 <span className="world-name">
                   <span>{moon}</span>
                   <span>{page} ↗</span>

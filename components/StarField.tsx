@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import { usePathname, useRouter } from "next/navigation";
 import { navItems } from "@/lib/data";
 import { ChevronsRight } from "lucide-react";
+import { launchMoon } from "./moonFlight";
 
 const destinations = new Set(["/", ...navItems.map((item) => item.path)]);
 const travelMs = 600;
@@ -51,6 +52,7 @@ export default function StarField() {
       pulse = 0,
       last = 0;
     let destination = "";
+    let flight: ReturnType<typeof launchMoon> | undefined;
     let departureTimer = 0;
     let arrivalTimer = 0;
     let rampMs = 1600;
@@ -141,6 +143,11 @@ export default function StarField() {
       setActive(false);
       root.removeAttribute("data-warp");
     }
+    function arriveAtPage() {
+      if (destination === location.pathname) flight?.land();
+      else flight?.cancel();
+      finishTravel();
+    }
     function finishTravel() {
       if (!destination) return;
       clearTimeout(departureTimer);
@@ -151,7 +158,7 @@ export default function StarField() {
     }
     function depart() {
       // Let a slow or cancelled navigation recover without trapping the page.
-      arrivalTimer = window.setTimeout(finishTravel, 1400);
+      arrivalTimer = window.setTimeout(cancelTravel, 1400);
       navigation.current.push(destination);
     }
     function navigate(event: MouseEvent) {
@@ -170,6 +177,11 @@ export default function StarField() {
       event.preventDefault();
       if (destination) return;
       clearTimeout(timer);
+      flight?.cancel();
+      const source = link.querySelector<HTMLElement>(".satellite");
+      if (source && typeof source.animate === "function") {
+        flight = launchMoon(source, travelMs, () => { flight = undefined; });
+      }
       destination = link.pathname;
       navigation.current.prefetch(destination);
       root.dataset.travel = "";
@@ -198,9 +210,14 @@ export default function StarField() {
       pulse = performance.now() + 220;
       schedule();
     }
+    function cancelTravel() {
+      flight?.cancel();
+      flight = undefined;
+      finishTravel();
+    }
     function resetMotion() {
       if (destination && !arrivalTimer) navigation.current.push(destination);
-      finishTravel();
+      cancelTravel();
       release();
       cancelAnimationFrame(frame);
       frame = pulse = speed = 0;
@@ -214,9 +231,9 @@ export default function StarField() {
     });
 
     resize();
-    arrive.current = finishTravel;
+    arrive.current = arriveAtPage;
     document.addEventListener("click", navigate, true);
-    window.addEventListener("popstate", finishTravel);
+    window.addEventListener("popstate", cancelTravel);
     trigger.addEventListener("click", burst);
     window.addEventListener("resize", resize);
     window.addEventListener("pointerdown", press);
@@ -226,9 +243,9 @@ export default function StarField() {
     reduce.addEventListener("change", resetMotion);
     return () => {
       arrive.current = null;
-      finishTravel();
+      cancelTravel();
       document.removeEventListener("click", navigate, true);
-      window.removeEventListener("popstate", finishTravel);
+      window.removeEventListener("popstate", cancelTravel);
       release();
       observer.disconnect();
 
