@@ -1,6 +1,7 @@
 "use client";
 import { JSX } from "react";
 import NavBar from "@/components/Navbar";
+import Planet from "@/components/Planet";
 import Footer from "@/components/Footer";
 import ProjectCard from "@/components/ProjectCard";
 import { projects } from "@/lib/data";
@@ -15,6 +16,7 @@ export default function ProjectsView(): JSX.Element {
         className="projects w-full max-w-[59rem] px-6 flex-1 mt-24"
       >
         <div className="text-center mb-10">
+          <Planet />
           <span className="world-name">Ganymede</span>
           <h1 className="text-3xl sm:text-4xl font-extrabold tracking-tight">
             Projects

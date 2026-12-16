@@ -264,13 +264,26 @@ main a.bg-primary:hover {
 .planet {
   filter: var(--planet-filter);
   background: url("./orbit.webp") center/contain no-repeat;
+  pointer-events: none;
   transition: transform 0.7s cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+.ring-dust {
+  width: 100%;
+  height: 100%;
+}
+@keyframes orbit-dust {
+  to { transform: rotate(360deg); }
+}
+[data-drift-paused] .ring-track {
+  animation-play-state: paused;
 }
 /* Independent transforms keep warp and hover responsive during arrival. */
 @media (prefers-reduced-motion: no-preference) {
-  .planet,
-  :is(.projects, .skills) > div:first-child::after,
-  .about > section:first-child::after {
+  .ring-track {
+    transform-origin: 0 0;
+    animation: orbit-dust linear infinite;
+  }
+  .planet {
     animation: orbital-entry 1.25s cubic-bezier(0.2, 0.68, 0.26, 1) backwards;
   }
   .moon {
@@ -327,12 +340,12 @@ main a.bg-primary:hover {
 html:not([data-warp]) .sky:hover .planet {
   transform: rotate(-4deg) scale(1.04);
 }
-[data-warp] .planet {
+[data-warp] .sky .planet {
   transform: rotate(12deg) scale(0.67);
   transition: transform 1.6s cubic-bezier(0.33333, 0, 0.66667, 1);
 }
 @media (prefers-reduced-motion: no-preference) {
-  [data-travel] .planet {
+  [data-travel] .sky .planet {
     transition-duration: 600ms;
   }
   main, footer {
@@ -913,6 +926,9 @@ footer a {
   }
 }
 @media (max-width: 767px) {
+  :is(.projects, .skills, .about) .planet {
+    display: none;
+  }
   .sky {
     order: 1;
     margin-top: 8px;
@@ -927,25 +943,18 @@ footer a {
   .about > section:first-child {
     position: relative;
   }
-  :is(.projects, .skills) > div:first-child::after,
-  .about > section:first-child::after {
-    content: "";
-    position: absolute;
+  :is(.projects, .skills, .about) .planet {
     width: 29%;
     height: 100%;
-    right: 0;
-    top: 0;
-    filter: var(--planet-filter);
-    background: url("./orbit.webp") no-repeat center/contain;
-    pointer-events: none;
+    left: auto;
   }
   :is(.projects, .skills) > div:first-child p {
     width: 68%;
   }
-  .skills > div:first-child::after {
+  .skills .planet {
     transform: rotate(55deg);
   }
-  .about > section:first-child::after {
+  .about .planet {
     width: 34%;
     transform: rotate(-25deg);
   }

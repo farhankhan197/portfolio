@@ -3,6 +3,7 @@ import { JSX } from "react";
 import Link from "next/link";
 import { GraduationCap } from "lucide-react";
 import NavBar from "@/components/Navbar";
+import Planet from "@/components/Planet";
 import Footer from "@/components/Footer";
 import ResumeButton from "@/components/ResumeButton";
 import { education, socialLinks } from "@/lib/data";
@@ -17,6 +18,7 @@ export default function AboutView(): JSX.Element {
         className="about w-full max-w-[59rem] px-6 flex-1 mt-24 space-y-8"
       >
         <section className="rounded-2xl border border-border/80 bg-background/55 backdrop-blur-lg p-8 shadow-sm">
+          <Planet />
           <span className="world-name">Europa</span>
           <h1 className="text-3xl sm:text-4xl font-extrabold tracking-tight">
             About Me
