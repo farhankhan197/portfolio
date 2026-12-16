@@ -270,7 +270,7 @@ main a.bg-primary:hover {
 @media (prefers-reduced-motion: no-preference) {
   .planet,
   :is(.projects, .skills) > div:first-child::after,
-  .about section:first-child::after {
+  .about > section:first-child::after {
     animation: orbital-entry 1.25s cubic-bezier(0.2, 0.68, 0.26, 1) backwards;
   }
   .moon {
@@ -652,7 +652,7 @@ article li::marker {
 .skills {
   max-width: 920px;
 }
-.about section:first-child {
+.about > section:first-child {
   border: 0;
   padding-top: 0;
 }
@@ -924,11 +924,11 @@ footer a {
 @media (min-width: 768px) {
   .projects > div:first-child,
   .skills > div:first-child,
-  .about section:first-child {
+  .about > section:first-child {
     position: relative;
   }
   :is(.projects, .skills) > div:first-child::after,
-  .about section:first-child::after {
+  .about > section:first-child::after {
     content: "";
     position: absolute;
     width: 29%;
@@ -945,11 +945,11 @@ footer a {
   .skills > div:first-child::after {
     transform: rotate(55deg);
   }
-  .about section:first-child::after {
+  .about > section:first-child::after {
     width: 34%;
     transform: rotate(-25deg);
   }
-  .about section:first-child p {
+  .about > section:first-child p {
     width: 64%;
   }
   .contact {
