@@ -24,14 +24,16 @@ export default function StarField() {
   useEffect(() => {
     arrive.current?.();
     const hero = document.querySelector(".hero");
-    if (!hero) return;
+    const sky = hero?.querySelector(".sky");
+    if (!hero || !sky) return;
     const layout = new ResizeObserver(() => {
       document.documentElement.style.setProperty(
         "--warp-y",
-        hero.getBoundingClientRect().bottom + scrollY - 42 + "px",
+        sky.getBoundingClientRect().bottom + scrollY + "px",
       );
     });
     layout.observe(hero);
+    layout.observe(sky);
     return () => layout.disconnect();
   }, [pathname]);
 

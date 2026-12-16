@@ -23,7 +23,7 @@ const doto = Doto({ subsets: ["latin"], weight: "900", display: "swap" });
 
 export default function HomeView(): JSX.Element {
   return (
-    <div className="min-h-screen flex flex-col items-center pt-6 bg-transparent text-foreground">
+    <div className="min-h-screen flex flex-col items-center bg-transparent text-foreground">
       <NavBar />
 
       <main

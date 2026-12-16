@@ -1,4 +1,5 @@
 :root {
+  --mast-height: 77px;
   --background: #ffffff;
   --foreground: #121212;
   --muted: #f2f2f2;
@@ -85,7 +86,7 @@ main {
 }
 .mast > div {
   margin: auto;
-  height: 76px;
+  height: calc(var(--mast-height) - 1px);
   justify-content: space-between;
 }
 .brand {
@@ -146,14 +147,15 @@ article button:hover {
   top: calc(50% - 3px);
 }
 .home {
-  margin-top: 53px;
+  margin-top: var(--mast-height);
   gap: 76px;
 }
 .hero {
   position: relative;
   display: flex;
   align-items: center;
-  min-height: 625px;
+  min-height: calc(100vh - var(--mast-height));
+  min-height: calc(100dvh - var(--mast-height));
   padding: 72px 0 58px;
 }
 .intro {
@@ -545,7 +547,7 @@ html:not([data-warp]) .sky:hover .planet {
 }
 body:has(.home) .warp {
   position: absolute;
-  top: 600px;
+  top: var(--warp-y, -100px);
   bottom: auto;
   right: calc(50% - min(24.2vw, 319px));
   transform: translateX(50%);
@@ -722,8 +724,8 @@ footer a {
   }
 }
 @media (max-width: 767px) {
-  .mast > div {
-    height: 64px;
+  :root {
+    --mast-height: 65px;
   }
   .brand {
     font-size: 19px;
@@ -750,13 +752,12 @@ footer a {
     margin-top: 78px;
   }
   .home {
-    margin-top: 41px;
     gap: 48px;
   }
   .hero {
     flex-direction: column;
-    padding: 36px 0 40px;
-    min-height: 0;
+    justify-content: center;
+    padding: 36px 0 52px;
   }
   .intro {
     width: 100%;
@@ -809,8 +810,7 @@ footer a {
     transform: none;
     margin-top: 0;
   }
-  .warp,
-  body:has(.home) .warp {
+  .warp {
     position: absolute;
     top: auto;
     bottom: 10px;
@@ -823,8 +823,7 @@ footer a {
     position: relative;
   }
   body:has(.home) .warp {
-    top: var(--warp-y, -100px);
-    bottom: auto;
+    right: 50%;
   }
   article[data-project] {
     gap: 20px;
