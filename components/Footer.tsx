@@ -8,7 +8,10 @@ export default function Footer() {
   return (
     <footer className="w-full py-8 px-6 mt-16 bg-background/80 backdrop-blur-md border-t border-foreground/20 shadow-[0_-4px_24px_rgba(0,0,0,0.06)] dark:shadow-[0_-4px_24px_rgba(0,0,0,0.35)]">
       <div className="max-w-4xl mx-auto flex flex-col items-center gap-5">
-        <nav aria-label="Footer navigation" className="flex flex-wrap justify-center gap-x-5 gap-y-2 text-xs font-medium text-muted-foreground">
+        <nav
+          aria-label="Footer navigation"
+          className="flex flex-wrap justify-center gap-x-5 gap-y-2 text-xs font-medium text-muted-foreground"
+        >
           {footerLinks.map((item) => (
             <Link
               key={item.path}
@@ -24,6 +27,7 @@ export default function Footer() {
           {socialLinks.map((link) => (
             <Link
               key={link.name}
+              prefetch={false}
               href={link.url}
               target="_blank"
               rel="noopener noreferrer"
@@ -41,10 +45,6 @@ export default function Footer() {
           <span className="hidden sm:inline">&middot;</span>
           <span>Built with ❤️ by Farhan Khan</span>
         </div>
-
-        <p className="md:hidden font-mono text-[11px] text-muted-foreground/75">
-          Hold anywhere to warp
-        </p>
       </div>
     </footer>
   );

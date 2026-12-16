@@ -1,192 +1,97 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { Menu, X } from "lucide-react";
+import { Menu, Pause, Play, X } from "lucide-react";
 import { ModeToggle } from "@/components/ModeToggle";
-import { motion, AnimatePresence } from "framer-motion";
 import { navItems } from "@/lib/data";
 
-const navItemsWithHome = [{ name: "Home", path: "/" }, ...navItems];
+const pages = [{ name: "Home", path: "/" }, ...navItems];
 
 export default function Navbar() {
   const pathname = usePathname();
-  const [isScrolled, setIsScrolled] = useState(false);
-  const [isOpen, setIsOpen] = useState(false);
-  const [viewportWidth, setViewportWidth] = useState(1440);
+  const [open, setOpen] = useState(false);
+  const toggle = useRef<HTMLButtonElement>(null);
+  const [paused, setPaused] = useState(false);
 
   useEffect(() => {
-    const handleScroll = () => {
-      setIsScrolled(window.scrollY > 50);
-    };
-    const handleResize = () => {
-      setViewportWidth(window.innerWidth);
-    };
-
-    handleResize();
-    handleScroll();
-    window.addEventListener("scroll", handleScroll, { passive: true });
-    window.addEventListener("resize", handleResize, { passive: true });
-    return () => {
-      window.removeEventListener("scroll", handleScroll);
-      window.removeEventListener("resize", handleResize);
-    };
+    setPaused(document.documentElement.hasAttribute("data-drift-paused"));
   }, []);
 
   useEffect(() => {
-    setIsOpen(false);
-  }, [pathname]);
-
-  useEffect(() => {
-    if (!isOpen) return;
-
-    const previousOverflow = document.body.style.overflow;
-    document.body.style.overflow = "hidden";
-
-    const handleKeyDown = (e: KeyboardEvent) => {
+    if (!open) return;
+    function close(e: KeyboardEvent) {
       if (e.key === "Escape") {
-        setIsOpen(false);
+        setOpen(false);
+        toggle.current?.focus();
       }
-    };
-
-    window.addEventListener("keydown", handleKeyDown);
-    return () => {
-      document.body.style.overflow = previousOverflow;
-      window.removeEventListener("keydown", handleKeyDown);
-    };
-  }, [isOpen]);
-
-  const handleToggleMenu = () => {
-    setIsOpen(!isOpen);
-  };
+    }
+    document.addEventListener("keydown", close);
+    return () => document.removeEventListener("keydown", close);
+  }, [open]);
 
   return (
-    <>
-      <motion.div
-        initial={{ opacity: 0, y: -12 }}
-        animate={{ opacity: 1, y: 0 }}
-        transition={{ duration: 0.5, ease: [0.22, 1, 0.36, 1] }}
-        className="fixed top-0 left-0 right-0 z-40 flex justify-center pointer-events-none"
-      >
-        <nav
-          style={{
-            maxWidth: isScrolled ? `${viewportWidth}px` : "1024px",
-          }}
-          className={`pointer-events-auto flex w-full justify-center bg-background/80 backdrop-blur-md border border-foreground/20 transition-[max-width,margin,padding,border-radius,box-shadow] duration-500 ease-in-out ${
-            isScrolled
-              ? `mt-0 mx-0 rounded-none px-8 py-4 ${isOpen ? "shadow-none" : "shadow-md shadow-black/10 dark:shadow-black/40"}`
-              : `mt-3 mx-4 rounded-xl px-6 py-3.5 ${isOpen ? "shadow-none" : "shadow-lg shadow-black/10 dark:shadow-black/40"}`
-          }`}
-        >
-          <div className="flex justify-between items-center w-full max-w-6xl mx-auto">
-            <motion.div
-              initial={{ opacity: 0, x: -20 }}
-              animate={{ opacity: 1, x: 0 }}
-              transition={{ duration: 0.5 }}
-            >
-              <Link
-                href="/"
-                className="text-base font-semibold text-foreground shining-text tracking-wide"
-              >
-                Starfield
-              </Link>
-            </motion.div>
-
-            <motion.div
-              className="hidden md:flex items-center space-x-6"
-              initial={{ opacity: 0, y: -10 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.5, delay: 0.15 }}
-            >
-              {navItemsWithHome.map((item) => {
-                const isActive = pathname === item.path;
-                return (
-                  <Link
-                    key={item.name}
-                    href={item.path}
-                    className={`transition-colors text-sm font-medium ${
-                      isActive
-                        ? "text-foreground underline underline-offset-4"
-                        : "text-muted-foreground hover:text-foreground"
-                    }`}
-                  >
-                    {item.name}
-                  </Link>
-                );
-              })}
-            </motion.div>
-
-            <motion.div
-              className="flex items-center gap-4"
-              initial={{ opacity: 0, x: 20 }}
-              animate={{ opacity: 1, x: 0 }}
-              transition={{ duration: 0.5, delay: 0.25 }}
-            >
-              <ModeToggle />
-              <button
-                onClick={handleToggleMenu}
-                className="md:hidden"
-                aria-label={isOpen ? "Close menu" : "Open menu"}
-              >
-                {isOpen ? (
-                  <X className="h-6 w-6 text-foreground" />
-                ) : (
-                  <Menu className="h-6 w-6 text-foreground" />
-                )}
-              </button>
-            </motion.div>
-          </div>
-        </nav>
-      </motion.div>
-
-      {/* Mobile Menu */}
-      <AnimatePresence>
-        {isOpen && (
-          <motion.div
-            initial={{
-              scaleY: 0.9,
-              borderRadius: 12,
-              height: "0vh",
+    <header
+      className="mast"
+      onBlur={(e) => {
+        if (!e.currentTarget.contains(e.relatedTarget)) setOpen(false);
+      }}
+    >
+      <div>
+        <Link href="/" className="brand" onClick={() => setOpen(false)}>
+          <svg viewBox="0 0 40 40" width="36" aria-hidden="true">
+            <path
+              fill="currentColor"
+              d="M20 0Q22 18 39 20Q22 22 20 40Q18 22 1 20Q18 18 20 0"
+            />
+            <ellipse
+              cx="20"
+              cy="20"
+              rx="22"
+              ry="6"
+              transform="rotate(-40 20 20)"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="1.5"
+            />
+          </svg>
+          <span className="wordmark">Starfield</span>
+        </Link>
+        <div className="switches">
+          <button
+            className="drift-toggle"
+            aria-label={paused ? "Resume starfield" : "Pause starfield"}
+            title={paused ? "Resume starfield" : "Pause starfield"}
+            onClick={() => {
+              setPaused(document.documentElement.toggleAttribute("data-drift-paused"));
             }}
-            animate={{
-              scaleY: 1,
-              borderRadius: 0,
-              height: "100vh",
-            }}
-            exit={{
-              scaleY: 0.9,
-              borderRadius: 12,
-              height: "0vh",
-            }}
-            transition={{
-              duration: 0.2,
-              ease: [0.4, 0.0, 0.2, 1],
-            }}
-            className="fixed top-0 left-0 flex flex-col items-center justify-center bg-background z-30 origin-top w-full"
           >
-            {navItemsWithHome.map((item, i) => (
-              <motion.div
-                key={item.name}
-                initial={{ opacity: 0, y: -20 }}
-                animate={{ opacity: 1, y: 0 }}
-                exit={{ opacity: 0, y: -20 }}
-                transition={{
-                  duration: 0.2,
-                  delay: i * 0.01,
-                }}
-                className="w-full text-center"
-              >
-                <Link
-                  href={item.path}
-                  onClick={() => setIsOpen(false)}
-                  className="text-lg font-medium text-foreground block py-4 px-4 -mx-4 hover:bg-accent transition-colors"
-                >
-                  {item.name}
-                </Link>
-              </motion.div>
-            ))}
-          </motion.div>
-        )}
-      </AnimatePresence>
-    </>
+            {paused ? <Play size={16} /> : <Pause size={16} />}
+          </button>
+          <ModeToggle />
+          <button
+            ref={toggle}
+            className="md:hidden"
+            aria-expanded={open}
+            aria-controls="pages"
+            aria-label={open ? "Close menu" : "Open menu"}
+            onClick={() => setOpen(!open)}
+          >
+            {open ? <X /> : <Menu />}
+          </button>
+        </div>
+        <nav id="pages" data-open={open}>
+          {pages.map((item) => (
+            <Link
+              key={item.path}
+              href={item.path}
+              onClick={() => setOpen(false)}
+              aria-current={pathname === item.path ? "page" : undefined}
+            >
+              {item.name}
+            </Link>
+          ))}
+        </nav>
+      </div>
+    </header>
   );
 }

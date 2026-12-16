@@ -1,16 +1,11 @@
 import type { Metadata } from "next";
 import { GeistSans } from "geist/font/sans";
-import { GeistMono } from "geist/font/mono";
-import { Doto } from "next/font/google";
 import "./globals.css";
+import "./observatory.css";
 import { ThemeProvider } from "@/components/theme-provider";
 import StarfieldBackground from "@/components/StarField";
 
-const doto = Doto({
-  subsets: ["latin"],
-  display: "swap",
-  variable: "--font-doto",
-});
+
 
 const siteUrl = "https://farhankhan.site";
 const defaultTitle = "Farhan Khan | Software Engineer & Full-Stack Developer";
@@ -176,7 +171,7 @@ export default function RootLayout({
   return (
     <html
       lang="en"
-      className={`${GeistSans.variable} ${GeistMono.variable} ${doto.variable}`}
+      className={`${GeistSans.variable}`}
       suppressHydrationWarning
     >
       <head />
@@ -199,7 +194,7 @@ export default function RootLayout({
           disableTransitionOnChange
         >
           <StarfieldBackground />
-          <div id="main-content">{children}</div>
+          {children}
         </ThemeProvider>
       </body>
     </html>

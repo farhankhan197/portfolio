@@ -1,7 +1,6 @@
 "use client";
 import { useState, JSX } from "react";
 import Link from "next/link";
-import { motion } from "framer-motion";
 import { Mail } from "lucide-react";
 import NavBar from "@/components/Navbar";
 import Footer from "@/components/Footer";
@@ -15,11 +14,13 @@ export default function ContactView(): JSX.Element {
     website: "",
   });
   const [isSubmitting, setIsSubmitting] = useState(false);
-  const [submitStatus, setSubmitStatus] = useState<"idle" | "success" | "error">("idle");
+  const [submitStatus, setSubmitStatus] = useState<
+    "idle" | "success" | "error"
+  >("idle");
   const [errorMessage, setErrorMessage] = useState("");
 
   const handleChange = (
-    e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>
+    e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>,
   ) => {
     setFormData({ ...formData, [e.target.name]: e.target.value });
   };
@@ -57,30 +58,25 @@ export default function ContactView(): JSX.Element {
     <div className="min-h-screen flex flex-col items-center pt-6 bg-transparent text-foreground">
       <NavBar />
 
-      <main className="w-full max-w-[39rem] px-6 flex-1 mt-24 flex flex-col items-center">
-        <motion.div
-          initial={{ opacity: 0, y: 18 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.6 }}
-          className="text-center mb-6"
-        >
+      <main
+        id="main-content"
+        className="contact w-full max-w-[39rem] px-6 flex-1 mt-24 flex flex-col items-center"
+      >
+        <div className="text-center mb-6">
           <h1 className="text-3xl sm:text-4xl font-extrabold tracking-tight">
             Contact Me
           </h1>
           <p className="text-base text-muted-foreground mt-2">
-            Reach out for technical advisory, collaborations, or engineering inquiries.
+            Reach out for technical advisory, collaborations, or engineering
+            inquiries.
           </p>
-        </motion.div>
+        </div>
 
-        <motion.div
-          className="flex flex-wrap gap-3 mb-6 items-center justify-center"
-          initial={{ opacity: 0 }}
-          animate={{ opacity: 1 }}
-          transition={{ duration: 0.5, delay: 0.2 }}
-        >
+        <div className="flex flex-wrap gap-3 mb-6 items-center justify-center">
           {socialLinks.map((link) => (
             <Link
               key={link.name}
+              prefetch={false}
               href={link.url}
               target="_blank"
               rel="noopener noreferrer"
@@ -91,7 +87,7 @@ export default function ContactView(): JSX.Element {
               {getSocialIcon(link.iconName)}
             </Link>
           ))}
-        </motion.div>
+        </div>
 
         <Link
           href="mailto:farhankhan.code@gmail.com"
@@ -103,17 +99,13 @@ export default function ContactView(): JSX.Element {
 
         <span className="inline-flex mb-8 items-center gap-2 bg-emerald-500/10 border border-emerald-500/30 text-emerald-700 dark:text-emerald-400 px-3 py-1 rounded-full text-xs font-medium">
           <span className="relative flex h-2.5 w-2.5">
-            <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75" />
             <span className="relative inline-flex rounded-full h-2.5 w-2.5 bg-emerald-500" />
           </span>
           Open to Advisory &amp; Collaborations
         </span>
 
-        <motion.form
+        <form
           onSubmit={handleSubmit}
-          initial={{ opacity: 0, y: 12 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.6, delay: 0.1 }}
           className="w-full bg-background/55 backdrop-blur-lg border border-border/80 rounded-2xl shadow-sm p-6 sm:p-8"
         >
           <h2 className="text-lg font-semibold mb-4">Send a Message</h2>
@@ -132,7 +124,10 @@ export default function ContactView(): JSX.Element {
           </div>
 
           <div className="mb-4">
-            <label htmlFor="name" className="block text-sm text-muted-foreground mb-1">
+            <label
+              htmlFor="name"
+              className="block text-sm text-muted-foreground mb-1"
+            >
               Name
             </label>
             <input
@@ -148,7 +143,10 @@ export default function ContactView(): JSX.Element {
           </div>
 
           <div className="mb-4">
-            <label htmlFor="email" className="block text-sm text-muted-foreground mb-1">
+            <label
+              htmlFor="email"
+              className="block text-sm text-muted-foreground mb-1"
+            >
               Email
             </label>
             <input
@@ -164,7 +162,10 @@ export default function ContactView(): JSX.Element {
           </div>
 
           <div className="mb-5">
-            <label htmlFor="message" className="block text-sm text-muted-foreground mb-1">
+            <label
+              htmlFor="message"
+              className="block text-sm text-muted-foreground mb-1"
+            >
               Message
             </label>
             <textarea
@@ -180,13 +181,20 @@ export default function ContactView(): JSX.Element {
           </div>
 
           {submitStatus === "success" && (
-            <div className="mb-4 p-3 bg-emerald-500/15 border border-emerald-500/30 text-emerald-600 dark:text-emerald-400 rounded-lg text-sm text-center">
+            <div
+              role="status"
+              className="mb-4 p-3 bg-emerald-500/15 border border-emerald-500/30 text-emerald-600 dark:text-emerald-400 rounded-lg text-sm text-center"
+            >
               Message sent successfully! I&apos;ll get back to you soon.
             </div>
           )}
           {submitStatus === "error" && (
-            <div className="mb-4 p-3 bg-red-500/15 border border-red-500/30 text-red-500 rounded-lg text-sm text-center">
-              {errorMessage || "Failed to send message. Please try again or email me directly."}
+            <div
+              role="status"
+              className="mb-4 p-3 bg-red-500/15 border border-red-500/30 text-red-500 rounded-lg text-sm text-center"
+            >
+              {errorMessage ||
+                "Failed to send message. Please try again or email me directly."}
             </div>
           )}
           <button
@@ -196,7 +204,7 @@ export default function ContactView(): JSX.Element {
           >
             {isSubmitting ? "Sending..." : "Send Message"}
           </button>
-        </motion.form>
+        </form>
       </main>
 
       <Footer />

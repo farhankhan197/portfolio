@@ -2,7 +2,6 @@
 import { useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
-import { AnimatePresence, motion } from "framer-motion";
 import { ArrowUpRight, ChevronDown } from "lucide-react";
 import { WorkExperience } from "@/lib/types";
 
@@ -21,16 +20,12 @@ export default function ExperienceCard({
   const isPresent = experience.duration.toLowerCase().includes("present");
   const isFirst = index === 0;
   const hasExternalUrl = Boolean(experience.url && experience.url !== "#");
-  const hasHighlights = Boolean(experience.highlights && experience.highlights.length > 0);
+  const hasHighlights = Boolean(
+    experience.highlights && experience.highlights.length > 0,
+  );
 
   return (
-    <motion.article
-      initial={{ opacity: 0, y: 14 }}
-      whileInView={{ opacity: 1, y: 0 }}
-      viewport={{ once: true, amount: 0.15 }}
-      transition={{ duration: 0.4, delay: index * 0.05, ease: [0.22, 1, 0.36, 1] }}
-      className="relative pl-7 pb-4 last:pb-0 group"
-    >
+    <article className="relative pl-7 pb-4 last:pb-0 group">
       {!isFirst && (
         <span
           aria-hidden="true"
@@ -86,7 +81,10 @@ export default function ExperienceCard({
             <p className="text-sm font-medium text-foreground/85 mt-0.5">
               {experience.jobTitle}
               {experience.employmentType ? (
-                <span className="text-muted-foreground font-normal"> · {experience.employmentType}</span>
+                <span className="text-muted-foreground font-normal">
+                  {" "}
+                  · {experience.employmentType}
+                </span>
               ) : null}
             </p>
             <p className="font-mono text-xs text-muted-foreground mt-1">
@@ -134,26 +132,18 @@ export default function ExperienceCard({
               </div>
             )}
 
-            <AnimatePresence initial={false}>
-              {isExpanded && hasHighlights && (
-                <motion.ul
-                  initial={{ opacity: 0, height: 0 }}
-                  animate={{ opacity: 1, height: "auto" }}
-                  exit={{ opacity: 0, height: 0 }}
-                  transition={{ duration: 0.22, ease: "easeInOut" }}
-                  className="overflow-hidden mt-3 pt-3 border-t border-border/60 space-y-1.5 list-disc pl-4 text-sm text-muted-foreground"
-                >
-                  {experience.highlights?.map((item) => (
-                    <li key={item} className="leading-relaxed">
-                      {item}
-                    </li>
-                  ))}
-                </motion.ul>
-              )}
-            </AnimatePresence>
+            {isExpanded && hasHighlights && (
+              <ul className="overflow-hidden mt-3 pt-3 border-t border-border/60 space-y-1.5 list-disc pl-4 text-sm text-muted-foreground">
+                {experience.highlights?.map((item) => (
+                  <li key={item} className="leading-relaxed">
+                    {item}
+                  </li>
+                ))}
+              </ul>
+            )}
           </div>
         </div>
       </div>
-    </motion.article>
+    </article>
   );
 }

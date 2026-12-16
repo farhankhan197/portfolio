@@ -1,7 +1,6 @@
 "use client";
 import { JSX } from "react";
 import Link from "next/link";
-import { motion } from "framer-motion";
 import { GraduationCap } from "lucide-react";
 import NavBar from "@/components/Navbar";
 import Footer from "@/components/Footer";
@@ -13,13 +12,12 @@ export default function AboutView(): JSX.Element {
     <div className="min-h-screen flex flex-col items-center pt-6 bg-transparent text-foreground">
       <NavBar />
 
-      <main className="w-full max-w-[59rem] px-6 flex-1 mt-24 space-y-8">
-        <motion.section
-          initial={{ opacity: 0, y: 18 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.65 }}
-          className="rounded-2xl border border-border/80 bg-background/55 backdrop-blur-lg p-8 shadow-sm"
-        >
+      <main
+        id="main-content"
+        className="about w-full max-w-[59rem] px-6 flex-1 mt-24 space-y-8"
+      >
+        <section className="rounded-2xl border border-border/80 bg-background/55 backdrop-blur-lg p-8 shadow-sm">
+          <span className="world-name">Europa</span>
           <h1 className="text-3xl sm:text-4xl font-extrabold tracking-tight">
             About Me
           </h1>
@@ -44,14 +42,9 @@ export default function AboutView(): JSX.Element {
           <div className="mt-6">
             <ResumeButton />
           </div>
-        </motion.section>
+        </section>
 
-        <motion.section
-          initial={{ opacity: 0, y: 12 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.6, delay: 0.1 }}
-          className="rounded-2xl border border-border/80 bg-background/55 backdrop-blur-lg p-8 shadow-sm"
-        >
+        <section className="rounded-2xl border border-border/80 bg-background/55 backdrop-blur-lg p-8 shadow-sm">
           <h2 className="text-2xl font-bold tracking-tight mb-4">My Journey</h2>
 
           <p className="text-base sm:text-lg leading-relaxed text-foreground/90">
@@ -72,15 +65,10 @@ export default function AboutView(): JSX.Element {
             advising on system architecture and scalable web engineering at{" "}
             <strong>Hillview Global</strong>.
           </p>
-        </motion.section>
+        </section>
 
         <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-          <motion.section
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            transition={{ duration: 0.6, delay: 0.15 }}
-            className="rounded-2xl border border-border/80 bg-background/55 backdrop-blur-lg p-6 shadow-sm"
-          >
+          <section className="rounded-2xl border border-border/80 bg-background/55 backdrop-blur-lg p-6 shadow-sm">
             <div className="flex items-center gap-2 mb-4">
               <GraduationCap className="h-5 w-5 text-muted-foreground" />
               <h2 className="text-xl font-bold tracking-tight">Education</h2>
@@ -96,14 +84,9 @@ export default function AboutView(): JSX.Element {
                 </p>
               </div>
             ))}
-          </motion.section>
+          </section>
 
-          <motion.section
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            transition={{ duration: 0.6, delay: 0.2 }}
-            className="rounded-2xl border border-border/80 bg-background/55 backdrop-blur-lg p-6 shadow-sm"
-          >
+          <section className="rounded-2xl border border-border/80 bg-background/55 backdrop-blur-lg p-6 shadow-sm">
             <h2 className="text-xl font-bold tracking-tight mb-4">
               What Excites Me
             </h2>
@@ -121,15 +104,10 @@ export default function AboutView(): JSX.Element {
                 Applied AI / ML
               </span>
             </div>
-          </motion.section>
+          </section>
         </div>
 
-        <motion.section
-          initial={{ opacity: 0 }}
-          animate={{ opacity: 1 }}
-          transition={{ duration: 0.6, delay: 0.25 }}
-          className="text-center pt-2"
-        >
+        <section className="text-center pt-2">
           <h2 className="text-xl font-bold tracking-tight mb-4">
             Let&apos;s Connect
           </h2>
@@ -137,6 +115,7 @@ export default function AboutView(): JSX.Element {
             {socialLinks.map((link) => (
               <Link
                 key={link.name}
+                prefetch={false}
                 href={link.url}
                 target="_blank"
                 rel="noopener noreferrer"
@@ -146,7 +125,7 @@ export default function AboutView(): JSX.Element {
               </Link>
             ))}
           </div>
-        </motion.section>
+        </section>
       </main>
 
       <Footer />

@@ -1,7 +1,6 @@
 "use client";
 import Image from "next/image";
 import Link from "next/link";
-import { motion } from "framer-motion";
 import { ArrowUpRight } from "lucide-react";
 import GithubIcon from "@/components/GithubIcon";
 import { Project } from "@/lib/types";
@@ -13,24 +12,21 @@ interface ProjectCardProps {
 
 export default function ProjectCard({ project, index }: ProjectCardProps) {
   return (
-    <motion.article
-      initial={{ opacity: 0, y: 16 }}
-      whileInView={{ opacity: 1, y: 0 }}
-      viewport={{ once: true, amount: 0.15 }}
-      transition={{ duration: 0.4, delay: index * 0.05, ease: [0.22, 1, 0.36, 1] }}
+    <article
+      data-project={index}
       className="group flex flex-col md:flex-row overflow-hidden rounded-xl border border-border/80 bg-background/55 backdrop-blur-lg shadow-sm transition-colors duration-200 hover:border-foreground/50 hover:bg-background/75"
     >
       <Link
         href={project.url}
         target="_blank"
         rel="noopener noreferrer"
-        className="relative aspect-video w-full md:w-72 shrink-0 overflow-hidden bg-muted"
+        className="preview"
       >
         <Image
           src={project.image}
           alt={project.title}
           fill
-          sizes="(max-width: 768px) 100vw, 288px"
+          sizes="(max-width: 768px) 100vw, 480px"
           className="object-cover"
         />
       </Link>
@@ -89,6 +85,6 @@ export default function ProjectCard({ project, index }: ProjectCardProps) {
           </div>
         )}
       </div>
-    </motion.article>
+    </article>
   );
 }

@@ -10,6 +10,7 @@ export default function ResumeButton() {
 
   return (
     <Link
+      prefetch={false}
       href={resumeLink}
       target="_blank"
       rel="noopener noreferrer"

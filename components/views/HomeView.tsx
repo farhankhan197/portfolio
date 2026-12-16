@@ -1,9 +1,9 @@
 "use client";
 import Image from "next/image";
+import { Doto } from "next/font/google";
 import Link from "next/link";
 import { JSX } from "react";
 import { ArrowRight, GraduationCap, Mail } from "lucide-react";
-import { motion } from "framer-motion";
 import NavBar from "@/components/Navbar";
 import Footer from "@/components/Footer";
 import SkillBadge from "@/components/SkillBadge";
@@ -19,52 +19,61 @@ import {
   getSocialIcon,
 } from "@/lib/data";
 
+const doto = Doto({ subsets: ["latin"], weight: "900", display: "swap" });
+
 export default function HomeView(): JSX.Element {
   return (
     <div className="min-h-screen flex flex-col items-center pt-6 bg-transparent text-foreground">
       <NavBar />
 
-      <main className="w-full max-w-[59rem] px-6 flex-1 flex flex-col gap-16 mt-24">
+      <main
+        id="main-content"
+        className="home w-full max-w-[59rem] px-6 flex-1 flex flex-col gap-16 mt-24"
+      >
         {/* Hero Section */}
-        <motion.section
-          initial={{ opacity: 0, y: 18 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.65 }}
-          className="flex flex-col md:flex-row items-center gap-8 rounded-2xl border border-border/80 bg-background/55 backdrop-blur-lg p-8 shadow-sm"
-        >
-          <div className="shrink-0">
-            <Image
-              src="/images/iyel4h.jpg"
-              alt="Farhan Khan"
-              width={168}
-              height={168}
-              priority
-              className="rounded-full ring-2 ring-border shadow-md object-cover"
-            />
+        <section className="hero">
+          <div className="sky">
+            <div className="planet" />
+            <span className="world-name">Callisto</span>
+            {[
+              { moon: "Europa", page: "About", href: "/about" },
+              { moon: "Ganymede", page: "Projects", href: "/projects" },
+              { moon: "Io", page: "Skills", href: "/skills" },
+            ].map(({ moon, page, href }) => (
+              <Link key={moon} className="moon" href={href} aria-label={`${moon} — ${page}`}>
+                <span className="satellite" />
+                <span className="world-name">
+                  <span>{moon}</span>
+                  <span>{page} ↗</span>
+                </span>
+              </Link>
+            ))}
           </div>
-
-          <div className="flex-1 text-center md:text-left">
-            <div className="flex flex-wrap items-center justify-center md:justify-start gap-3 mb-3">
+          <div className="intro">
+            <div className="identity">
+              <Image
+                src="/images/iyel4h.jpg"
+                alt="Farhan Khan"
+                width={54}
+                height={54}
+                priority
+                className="rounded-full"
+              />
               <span className="font-mono text-xs text-muted-foreground">
                 Delhi, India
               </span>
-              <Link
-                href="/contact"
-                className="inline-flex items-center gap-2 bg-emerald-500/10 border border-emerald-500/30 text-emerald-700 dark:text-emerald-400 px-3 py-0.5 rounded-full text-xs font-medium hover:bg-emerald-500/20 transition-colors"
-              >
+              <Link href="/contact" className="availability">
                 <span className="relative flex h-2 w-2">
-                  <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75" />
                   <span className="relative inline-flex rounded-full h-2 w-2 bg-emerald-500" />
                 </span>
                 Open to Advisory &amp; Collaborations
               </Link>
             </div>
 
-            <h1 className="font-doto text-4xl sm:text-5xl font-extrabold tracking-wide">
-              Farhan Khan
-            </h1>
+            <h1 className={doto.className}>Farhan Khan</h1>
             <p className="font-mono text-sm text-muted-foreground mt-1.5">
-              Software Engineer @ CSIR-CRRI &middot; Technical Advisor @ Hillview Global
+              Software Engineer @ <strong>CSIR-CRRI</strong> &middot; Technical
+              Advisor @ <strong>Hillview Global</strong>
             </p>
 
             <p className="mt-4 text-base text-foreground/85 leading-relaxed">
@@ -73,7 +82,7 @@ export default function HomeView(): JSX.Element {
               focus on clean software architecture and web design.
             </p>
 
-            <div className="mt-6 flex flex-wrap items-center justify-center md:justify-start gap-3">
+            <div className="actions">
               <ResumeButton />
               <Link
                 href="/projects"
@@ -91,13 +100,22 @@ export default function HomeView(): JSX.Element {
               </Link>
             </div>
 
-            <div className="mt-6 flex items-center justify-center md:justify-start gap-3">
+            <div className="socials">
               {socialLinks.map((link) => (
                 <Link
                   key={link.name}
+                  prefetch={false}
                   href={link.url}
-                  target={link.url.startsWith("http") || link.url.endsWith(".pdf") ? "_blank" : undefined}
-                  rel={link.url.startsWith("http") || link.url.endsWith(".pdf") ? "noopener noreferrer" : undefined}
+                  target={
+                    link.url.startsWith("http") || link.url.endsWith(".pdf")
+                      ? "_blank"
+                      : undefined
+                  }
+                  rel={
+                    link.url.startsWith("http") || link.url.endsWith(".pdf")
+                      ? "noopener noreferrer"
+                      : undefined
+                  }
                   aria-label={link.name}
                   title={link.name}
                   className="p-2 rounded-full border border-transparent hover:border-border hover:bg-muted/70 text-muted-foreground hover:text-foreground transition-all"
@@ -107,12 +125,14 @@ export default function HomeView(): JSX.Element {
               ))}
             </div>
           </div>
-        </motion.section>
+        </section>
 
         {/* Work Experience */}
         <section>
           <div className="flex items-baseline justify-between mb-6">
-            <h2 className="text-2xl font-bold tracking-tight">Work Experience</h2>
+            <h2 className="text-2xl font-bold tracking-tight">
+              Work Experience
+            </h2>
             <span className="font-mono text-xs text-muted-foreground">
               {workExperience.length} roles
             </span>
@@ -132,7 +152,9 @@ export default function HomeView(): JSX.Element {
         {/* Featured Projects */}
         <section>
           <div className="flex items-baseline justify-between mb-6">
-            <h2 className="text-2xl font-bold tracking-tight">Featured Projects</h2>
+            <h2 className="text-2xl font-bold tracking-tight">
+              Featured Projects
+            </h2>
             <Link
               href="/projects"
               className="inline-flex items-center gap-1 text-sm font-medium text-muted-foreground hover:text-foreground transition-colors"
@@ -143,7 +165,11 @@ export default function HomeView(): JSX.Element {
           </div>
           <div className="grid grid-cols-1 gap-6">
             {projects.slice(0, 4).map((project, index) => (
-              <ProjectCard key={project.title} project={project} index={index} />
+              <ProjectCard
+                key={project.title}
+                project={project}
+                index={index}
+              />
             ))}
           </div>
         </section>
