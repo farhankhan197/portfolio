@@ -267,7 +267,22 @@ main a.bg-primary:hover {
   pointer-events: none;
   transition: transform 0.7s cubic-bezier(0.2, 0.7, 0.2, 1);
 }
+.planet-surface {
+  position: absolute;
+  inset: 50% auto auto 50%;
+  translate: -50% -50%;
+  /* Globe diameter is 740 units inside the 1600 × 1120 illustration. */
+  width: 46.25%;
+  height: 66.07143%;
+  object-fit: contain;
+  opacity: 0;
+  transition: opacity 600ms ease-out;
+}
+.planet-surface.ready {
+  opacity: 1;
+}
 .ring-dust {
+  position: relative;
   width: 100%;
   height: 100%;
 }
@@ -567,6 +582,19 @@ body:has(.home) .warp {
 }
 .warp:hover {
   color: var(--signal);
+}
+/* Skip layout and paint for distant entries, retaining their measured height. */
+.home article {
+  content-visibility: auto;
+  contain-intrinsic-block-size: auto 280px;
+}
+@media (max-width: 767px) {
+  .home article {
+    contain-intrinsic-block-size: auto 430px;
+  }
+  .home article[data-project] {
+    contain-intrinsic-block-size: auto 540px;
+  }
 }
 .home > section:not(.hero),
 .about section,

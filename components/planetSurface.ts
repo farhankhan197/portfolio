@@ -1,0 +1,100 @@
+// A cylinder of cloud bands, sampled on the visible hemisphere. The first
+// and last longitude are adjacent so the texture wraps without a seam.
+const columns = 1024;
+const rows = 512;
+const turnMs = 42000;
+
+// Yield between strips so initial texture generation doesn't block input.
+const nextFrame = () => new Promise<number>((resolve) => requestAnimationFrame(resolve));
+
+async function cloudMap() {
+  const map = new Uint8Array(columns * rows);
+  const noise = new Float32Array(4096);
+  let seed = 91;
+  for (let i = 0; i < noise.length; i++) {
+    seed = (seed * 16807) % 2147483647;
+    noise[i] = seed / 2147483647;
+  }
+  function sample(t: number) {
+    const n = Math.floor(t);
+    return noise[n & 4095] * (1 - (t - n)) + noise[(n + 1) & 4095] * (t - n);
+  }
+  // Precompute periodic waves rather than evaluating trig for each pixel.
+  const wave = Float32Array.from({ length: columns }, (_, i) =>
+    Math.sin((i * Math.PI * 2) / columns),
+  );
+  for (let y = 0; y < rows; y++) {
+    if (y % 32 === 0) await nextFrame();
+    const latitude = (2 * y) / rows - 1;
+    const bend = 1 - latitude * latitude;
+    for (let x = 0; x < columns; x++) {
+      const flow = x + Math.round(23 * wave[(y * 9) & 1023]);
+      const t = latitude + bend * (
+        0.018 * wave[(flow * 4 + y) & 1023] +
+        0.006 * wave[(flow * 11 - y * 7) & 1023] +
+        0.002 * wave[(x * 38 + y * 19) & 1023]
+      );
+      const band = 0.4 * sample(t * 12) + 0.29 * sample(t * 43) +
+        0.21 * sample(t * 160) + 0.1 * sample(t * 380);
+      map[y * columns + x] = 80 + band * 175;
+    }
+  }
+  return map;
+}
+
+let clouds: Promise<Uint8Array> | undefined;
+
+export async function createSurface(canvas: HTMLCanvasElement) {
+  const ctx = canvas.getContext("2d");
+  if (!ctx) return;
+  const size = Math.min(384, Math.ceil(Math.min(canvas.clientWidth, canvas.clientHeight) * 1.5));
+  if (!size) return;
+  canvas.width = canvas.height = size;
+  const texture = await (clouds ??= cloudMap());
+  const frame = ctx.createImageData(size, size);
+  const samples = new Uint32Array(size * size);
+  const light = new Float32Array(size * size);
+
+  // The camera, sunlight and ring shadow stay fixed as longitude advances.
+  for (let i = 0; i < samples.length; i++) {
+    if (i % 16384 === 0) {
+      await nextFrame();
+      if (!canvas.isConnected) return;
+    }
+    const u = ((i % size) + 0.5) * 2 / size - 1;
+    const v = (Math.floor(i / size) + 0.5) * 2 / size - 1;
+    const x = u * 0.914 - v * 0.406;
+    const y = u * 0.406 + v * 0.914;
+    const z = Math.sqrt(Math.max(0, 1 - u * u - v * v));
+    const sun = -0.29 * x - 0.91 * y + 0.16 * z;
+    if (!z || sun <= 0) continue;
+
+    // Leave the original foreground rings and limb visible.
+    const ring = Math.sqrt(x * x + y * y / 0.046);
+    const gap = y > 0 ? Math.max(0, 1.14 - ring, ring - 2.11) : 1;
+    if (!gap) continue;
+    const latitude = y * 0.977 + z * 0.214;
+    const longitude = Math.atan2(x, z * 0.977 - y * 0.214);
+    const row = Math.min(rows - 1, Math.floor((latitude + 1) * rows / 2));
+    samples[i] = row * columns + Math.floor((longitude / (2 * Math.PI) + 0.5) * columns);
+    const shadow = y - 0.21 * z;
+    light[i] = sun ** 0.67 * (shadow > -0.38 && shadow < -0.29 ? 0.72 : 1);
+    frame.data[4 * i + 3] = 230 * Math.min(1, z * 3, gap * 8, sun * 6);
+  }
+
+  return (time: number) => {
+    const offset = time * columns / turnMs;
+    const shift = Math.floor(offset);
+    const blend = offset - shift;
+    for (let i = 0; i < samples.length; i++) {
+      if (!light[i]) continue;
+      const row = samples[i] & ~(columns - 1);
+      const x = (samples[i] + shift) & (columns - 1);
+      const a = texture[row + x];
+      const b = texture[row + ((x + 1) & (columns - 1))];
+      const value = 14 + (a + (b - a) * blend) * light[i];
+      frame.data[i * 4] = frame.data[i * 4 + 1] = frame.data[i * 4 + 2] = value;
+    }
+    ctx.putImageData(frame, 0, 0);
+  };
+}

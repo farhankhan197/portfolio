@@ -1,12 +1,83 @@
-import { useId } from "react";
+"use client";
+
+import { useEffect, useId, useRef } from "react";
 
 // Radii are in the original 1600 × 1120 illustration's coordinate system.
 const tracks = [443, 479, 495, 516, 539, 562, 581, 601, 627, 650, 672, 691, 712, 755];
 
 export default function Planet() {
   const mask = useId();
+  const surface = useRef<HTMLCanvasElement>(null);
+
+  useEffect(() => {
+    const canvas = surface.current!;
+    const reduce = matchMedia("(prefers-reduced-motion: reduce)");
+    let visible = false;
+    let disposed = false;
+    let loading = false;
+    let frame = 0;
+    let elapsed = 0;
+    let last = 0;
+    let render: ((time: number) => void) | undefined;
+
+    function paint(now: number) {
+      if (now - last >= 48) {
+        elapsed += Math.min(now - last, 100);
+        last = now;
+        render?.(elapsed);
+      }
+      frame = requestAnimationFrame(paint);
+    }
+
+    function update() {
+      cancelAnimationFrame(frame);
+      if (disposed || !visible || document.hidden || reduce.matches ||
+          document.documentElement.hasAttribute("data-drift-paused")) return;
+      if (render) {
+        last = performance.now();
+        frame = requestAnimationFrame(paint);
+      } else if (!loading) {
+        loading = true;
+        import("./planetSurface").then(async ({ createSurface }) => {
+          const entrance = canvas.parentElement?.getAnimations().find(
+            (animation) => animation instanceof CSSAnimation && animation.animationName === "orbital-entry",
+          );
+          await entrance?.finished;
+          if (disposed) return;
+          render = await createSurface(canvas);
+          if (!disposed && render) {
+            render(0);
+            canvas.classList.add("ready");
+            update();
+          }
+        }).catch(() => {
+          // The static artwork remains visible if the optional layer fails.
+        });
+      }
+    }
+
+    const viewport = new IntersectionObserver(([entry]) => {
+      visible = entry.isIntersecting;
+      update();
+    });
+    viewport.observe(canvas);
+    const pause = new MutationObserver(update);
+    pause.observe(document.documentElement, { attributeFilter: ["data-drift-paused"] });
+    document.addEventListener("visibilitychange", update);
+    reduce.addEventListener("change", update);
+    return () => {
+      disposed = true;
+      cancelAnimationFrame(frame);
+      viewport.disconnect();
+      pause.disconnect();
+      document.removeEventListener("visibilitychange", update);
+      reduce.removeEventListener("change", update);
+    };
+  }, []);
+
   return (
     <div className="planet" aria-hidden="true">
+      <canvas ref={surface} className="planet-surface" />
       <svg className="ring-dust" viewBox="0 0 1600 1120" fill="none">
         <defs>
           <clipPath id={mask}>
