@@ -19,7 +19,6 @@ const commands = [
 const extras = [
   ["meteor", "Shooting star"], ["eclipse", "Cross Callisto"],
   ["blackhole", "Cross the event horizon"], ["exit", "Close terminal"],
-  ["sound on", "Enable ambience"], ["sound off", "Mute ambience"],
 ];
 const resume = socialLinks.find(link => link.name === "Resume")?.url;
 
@@ -113,17 +112,19 @@ export default function Observatory({ warping, request }: { warping: boolean; re
       setHorizon(true);
       return;
     }
-    if (cmd === "sound" || cmd === "sound on" || cmd === "sound off") {
-      const enable = cmd === "sound" ? !sound : cmd === "sound on";
-      if (enable === sound) return;
+    if (cmd === "sound") {
+      // Keep Enter on the toggle after clearing the command filter.
+      setIndex(commands.findIndex(([name]) => name === "sound"));
       try {
-        if (enable) engine.current = startEngine();
-        else {
-          engine.current?.close();
+        if (engine.current) {
+          engine.current.close();
           engine.current = null;
+          setSound(false);
+          return;
         }
-        setSound(enable);
-        if (enable && document.documentElement.hasAttribute("data-drift-paused")) {
+        engine.current = startEngine();
+        setSound(true);
+        if (document.documentElement.hasAttribute("data-drift-paused")) {
           setMessage("Resume the starfield to hear the ambience.");
         }
       } catch {
