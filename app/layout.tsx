@@ -5,6 +5,7 @@ import "./observatory.css";
 import "./details.css";
 import { ThemeProvider } from "@/components/theme-provider";
 import StarfieldBackground from "@/components/StarField";
+import Navbar from "@/components/Navbar";
 
 
 
@@ -195,6 +196,7 @@ export default function RootLayout({
           disableTransitionOnChange
         >
           <StarfieldBackground />
+          <Navbar />
           {children}
         </ThemeProvider>
       </body>

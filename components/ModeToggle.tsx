@@ -2,7 +2,6 @@
 
 import * as React from "react";
 import { useTheme } from "next-themes";
-import { Button } from "@/components/ui/button";
 import { Moon, Sun } from "lucide-react";
 
 export function ModeToggle() {
@@ -14,9 +13,9 @@ export function ModeToggle() {
   }, []);
 
   return (
-    <Button
-      variant="ghost"
-      size="icon"
+    <button
+      type="button"
+      className="hover:bg-accent hover:text-accent-foreground transition-[color,box-shadow] focus-visible:ring-ring/50 focus-visible:ring-[3px] [&_svg]:size-4"
       aria-label="Toggle theme"
       onClick={() => setTheme(resolvedTheme === "dark" ? "light" : "dark")}
     >
@@ -25,6 +24,6 @@ export function ModeToggle() {
       <span className="sr-only">
         {mounted ? `Switch to ${resolvedTheme === "dark" ? "light" : "dark"} mode` : "Toggle Theme"}
       </span>
-    </Button>
+    </button>
   );
 }

@@ -1,17 +1,35 @@
 "use client";
-import { JSX } from "react";
-import NavBar from "@/components/Navbar";
+import { JSX, useLayoutEffect, useRef } from "react";
 import Planet from "@/components/Planet";
 import Footer from "@/components/Footer";
 import ProjectCard from "@/components/ProjectCard";
 import { projects } from "@/lib/data";
 
 export default function ProjectsView(): JSX.Element {
+  const page = useRef<HTMLElement>(null);
+
+  useLayoutEffect(() => {
+    const main = page.current;
+    if (!main || !document.documentElement.hasAttribute("data-travel")) return;
+    // A card can mount directly under the link that started the warp.
+    // Only run its hover animation when the visitor interacts with this page.
+    main.setAttribute("data-await-pointer", "");
+    const events = new AbortController();
+    function enableHover() {
+      main?.removeAttribute("data-await-pointer");
+      events.abort();
+    }
+    for (const type of ["pointermove", "pointerdown", "wheel"]) {
+      window.addEventListener(type, enableHover, { passive: true, signal: events.signal });
+    }
+    return enableHover;
+  }, []);
+
   return (
     <div className="min-h-screen flex flex-col items-center pt-6 bg-transparent text-foreground">
-      <NavBar />
 
       <main
+        ref={page}
         id="main-content"
         className="projects w-full max-w-[59rem] px-6 flex-1 mt-24"
       >

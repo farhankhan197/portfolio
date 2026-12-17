@@ -3,14 +3,12 @@
 import Link from "next/link";
 import { Doto } from "next/font/google";
 import { ArrowLeft } from "lucide-react";
-import Navbar from "@/components/Navbar";
 
 const doto = Doto({ subsets: ["latin"], weight: "900", display: "swap" });
 
 export default function NotFound() {
   return (
     <>
-      <Navbar />
       <div id="main-content" className="lost">
         <div className="beacon">
           <h1 className={doto.className}>404</h1>

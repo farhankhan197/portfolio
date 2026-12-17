@@ -1,6 +1,5 @@
 "use client";
 import { useEffect } from "react";
-import { motion } from "framer-motion";
 import Link from "next/link";
 
 export default function Error({
@@ -16,10 +15,8 @@ export default function Error({
 
   return (
     <div className="min-h-screen flex flex-col items-center justify-center p-6 bg-transparent text-foreground">
-      <motion.div
-        initial={{ opacity: 0, y: 20 }}
-        animate={{ opacity: 1, y: 0 }}
-        className="text-center max-w-md rounded-2xl border border-border bg-background/75 backdrop-blur-lg p-8 shadow-lg"
+      <div
+        className="error-panel text-center max-w-md rounded-2xl border border-border bg-background/75 backdrop-blur-lg p-8 shadow-lg"
       >
         <p className="font-mono text-xs uppercase tracking-widest text-muted-foreground mb-2">
           Unexpected Error
@@ -43,7 +40,7 @@ export default function Error({
             Go Home
           </Link>
         </div>
-      </motion.div>
+      </div>
     </div>
   );
 }

@@ -45,24 +45,34 @@ async function cloudMap() {
 let clouds: Promise<Uint8Array> | undefined;
 
 async function terrainMap(name: string) {
-  const image = new Image();
-  image.src = `/moons/${name.toLowerCase()}-map.webp`;
-  await image.decode();
-  const source = document.createElement("canvas");
-  source.width = columns;
-  source.height = rows;
-  const ctx = source.getContext("2d")!;
+  const url = `/moons/${name.toLowerCase()}-map.webp`;
+  let image: HTMLImageElement | ImageBitmap;
+  let source: HTMLCanvasElement | OffscreenCanvas;
+  if (typeof document === "undefined") {
+    const response = await fetch(url);
+    image = await createImageBitmap(await response.blob());
+    source = new OffscreenCanvas(columns, rows);
+  } else {
+    image = new Image();
+    image.src = url;
+    await image.decode();
+    source = document.createElement("canvas");
+    source.width = columns;
+    source.height = rows;
+  }
+  // This canvas is only used to read the terrain into a CPU sampling table.
+  const ctx = source.getContext("2d", { willReadFrequently: true })!;
   ctx.drawImage(image, 0, 0);
+  if ("close" in image) image.close();
   const pixels = ctx.getImageData(0, 0, columns, rows).data;
   const map = new Uint8Array(columns * rows);
   for (let i = 0; i < map.length; i++) map[i] = pixels[i * 4];
   return map;
 }
 
-export async function createSurface(canvas: HTMLCanvasElement, moon?: string) {
+export async function createSurface(canvas: HTMLCanvasElement | OffscreenCanvas, size: number, moon?: string) {
   const ctx = canvas.getContext("2d");
   if (!ctx) return;
-  const size = Math.min(384, Math.ceil(Math.min(canvas.clientWidth, canvas.clientHeight) * 1.5));
   if (!size) return;
   canvas.width = canvas.height = size;
   const texture = await (moon ? terrainMap(moon) : (clouds ??= cloudMap()));
@@ -75,7 +85,7 @@ export async function createSurface(canvas: HTMLCanvasElement, moon?: string) {
   for (let i = 0; i < samples.length; i++) {
     if (i % 8192 === 0) {
       await nextFrame();
-      if (!canvas.isConnected) return;
+      if ("isConnected" in canvas && !canvas.isConnected) return;
     }
     const u = ((i % size) + 0.5) * 2 / size - 1;
     const v = (Math.floor(i / size) + 0.5) * 2 / size - 1;
@@ -121,5 +131,28 @@ export async function createSurface(canvas: HTMLCanvasElement, moon?: string) {
       frame.data[i * 4] = frame.data[i * 4 + 1] = frame.data[i * 4 + 2] = value;
     }
     ctx.putImageData(frame, 0, 0);
+  };
+}
+
+// Keep the same rotation speed and sampling cadence on the worker and fallback.
+export function surfaceClock(render: (time: number) => void) {
+  let frame = 0;
+  let elapsed = 0;
+  let last = 0;
+
+  function paint(now: number) {
+    if (now - last >= 48) {
+      elapsed += Math.min(now - last, 100);
+      last = now;
+      render(elapsed);
+    }
+    frame = requestAnimationFrame(paint);
+  }
+
+  return (running: boolean) => {
+    cancelAnimationFrame(frame);
+    if (!running) return;
+    last = performance.now();
+    frame = requestAnimationFrame(paint);
   };
 }

@@ -1,3 +1,11 @@
+@media (prefers-reduced-motion: no-preference) {
+  .loading-row { animation: identify 300ms ease-out backwards; }
+  .error-panel { animation: panel-entry 300ms ease-out backwards; }
+}
+@keyframes panel-entry {
+  from { opacity: 0; transform: translateY(20px); }
+}
+
 /* A dark lunar silhouette crosses the bright hemisphere once per long orbit. */
 .transit {
   position: absolute;

@@ -2,7 +2,6 @@
 import { useState, JSX } from "react";
 import Link from "next/link";
 import { Mail } from "lucide-react";
-import NavBar from "@/components/Navbar";
 import Footer from "@/components/Footer";
 import { socialLinks, getSocialIcon } from "@/lib/data";
 
@@ -56,7 +55,6 @@ export default function ContactView(): JSX.Element {
 
   return (
     <div className="min-h-screen flex flex-col items-center pt-6 bg-transparent text-foreground">
-      <NavBar />
 
       <main
         id="main-content"

@@ -65,7 +65,10 @@ export function createSky(canvas: HTMLCanvasElement | OffscreenCanvas) {
     size: Math.random() ** 4,
   }));
   // Group stars by brightness so a full warp only needs a few canvas strokes.
-  const bands = Array.from({ length: 12 }, () => [] as number[]);
+  // Reuse the coordinate storage throughout the flight. Clearing and refilling
+  // arrays would otherwise allocate backing stores in the hottest loop.
+  const bands = Array.from({ length: 12 }, () => new Float32Array(stars.length * 2));
+  const lengths = new Uint16Array(bands.length);
 
   function draw(now: number) {
     frame = 0;
@@ -95,7 +98,9 @@ export function createSky(canvas: HTMLCanvasElement | OffscreenCanvas) {
       : "#333333";
     ctx!.lineCap = "round";
     const count = Math.min(stars.length, Math.ceil((w * h) / 1100));
-    for (const band of bands) band.length = 0;
+    lengths.fill(0);
+    const tail = 1 - speed * 0.25;
+    const maxX = (w / 2 + 2) / tail, maxY = (h / 2 + 2) / tail;
     const visible = lens && lens.y > -2 * lens.radius && lens.y < h + 2 * lens.radius;
     for (let i = 0; i < count; i++) {
       const star = stars[i];
@@ -116,17 +121,22 @@ export function createSky(canvas: HTMLCanvasElement | OffscreenCanvas) {
           py += dy * bend;
         }
       }
-      bands[Math.floor(brightness * bands.length)].push(px, py);
+      // Even the inner end of the streak is outside the viewport. Keep its
+      // depth advancing normally so the same star can return on the next pass.
+      if (Math.abs(px) > maxX || Math.abs(py) > maxY) continue;
+      const index = Math.floor(brightness * bands.length);
+      const band = bands[index];
+      band[lengths[index]++] = px;
+      band[lengths[index]++] = py;
     }
-    const tail = 1 - speed * 0.25;
     for (let i = 0; i < bands.length; i++) {
       const points = bands[i];
-      if (!points.length) continue;
+      if (!lengths[i]) continue;
       const brightness = (i + 0.5) / bands.length;
       ctx!.globalAlpha = brightness;
       ctx!.lineWidth = Math.max(0.85, 0.5 + brightness * 2);
       ctx!.beginPath();
-      for (let j = 0; j < points.length; j += 2) {
+      for (let j = 0; j < lengths[i]; j += 2) {
         const x = points[j], y = points[j + 1];
         ctx!.moveTo(w / 2 + x, h / 2 + y);
         ctx!.lineTo(w / 2 + x * tail + 0.01, h / 2 + y * tail);

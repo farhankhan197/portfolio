@@ -67,9 +67,10 @@ export default function StarField() {
     const globe = document.querySelector(".sky, .destination");
     if (!globe) return;
     const home = globe.classList.contains("sky");
+    const warpButton = button.current;
     function measure() {
       const rect = globe!.getBoundingClientRect();
-      if (home) document.documentElement.style.setProperty("--warp-y", rect.bottom + scrollY + "px");
+      if (home) warpButton?.style.setProperty("--warp-y", rect.bottom + scrollY + "px");
       lens.current = {
         x: rect.left + rect.width / 2,
         y: rect.top + scrollY + rect.height / 2,
@@ -81,13 +82,20 @@ export default function StarField() {
     layout.observe(globe);
     layout.observe(document.body);
     window.addEventListener("scroll", scrollLens, { passive: true });
+    let outside = false;
     function scrollLens() {
-      updateSky.current?.();
+      const globe = lens.current;
+      if (!globe) return;
+      const y = globe.y - scrollY;
+      const offscreen = y < -2 * globe.radius || y > innerHeight + 2 * globe.radius;
+      if (!offscreen || !outside) updateSky.current?.();
+      outside = offscreen;
     }
     return () => {
       layout.disconnect();
       window.removeEventListener("scroll", scrollLens);
       lens.current = null;
+      warpButton?.style.removeProperty("--warp-y");
       updateSky.current?.();
     };
   }, [pathname]);
@@ -104,6 +112,8 @@ export default function StarField() {
     let flight: ReturnType<typeof launchMoon> | undefined;
     let departureTimer = 0;
     let arrivalTimer = 0;
+    let landingFrame = 0;
+    let pointerNavigation = false;
     let meteor = 0;
 
     // The worker owns the same star positions through holds and route changes.
@@ -177,14 +187,20 @@ export default function StarField() {
       root.removeAttribute("data-warp");
     }
     function arriveAtPage() {
-      if (destination === location.pathname) flight?.land();
-      else flight?.cancel();
-      finishTravel();
+      if (!destination) return;
+      if (destination !== location.pathname) return cancelTravel();
+      // Sample the flying moon on a fresh animation tick, after React's
+      // route commit. Its compositor animation continues during the swap.
+      landingFrame = requestAnimationFrame(() => {
+        flight?.land();
+        finishTravel();
+      });
     }
     function finishTravel() {
       if (!destination) return;
       clearTimeout(departureTimer);
       clearTimeout(arrivalTimer);
+      cancelAnimationFrame(landingFrame);
       destination = "";
       root.removeAttribute("data-travel");
       release();
@@ -192,7 +208,11 @@ export default function StarField() {
     function depart() {
       // Let a slow or cancelled navigation recover without trapping the page.
       arrivalTimer = window.setTimeout(cancelTravel, 1400);
-      navigation.current.push(destination);
+      // Avoid the router's synchronous scroll measurements when already
+      // at the origin. Retain its focus handling for keyboard navigation.
+      navigation.current.push(destination, {
+        scroll: !pointerNavigation || scrollX !== 0 || scrollY !== 0,
+      });
     }
     function navigate(event: MouseEvent) {
       if (
@@ -216,9 +236,10 @@ export default function StarField() {
         flight = launchMoon(source, travelMs, () => { flight = undefined; });
       }
       destination = link.pathname;
-      navigation.current.prefetch(destination);
+      pointerNavigation = event.detail > 0;
       root.dataset.travel = "";
       accelerate(travelMs);
+      navigation.current.prefetch(destination);
       departureTimer = window.setTimeout(depart, travelMs);
     }
     let autoWarp = 0;

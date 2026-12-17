@@ -8,6 +8,7 @@ const tracks = [443, 479, 495, 516, 539, 562, 581, 601, 627, 650, 672, 691, 712,
 export type Moon = "Europa" | "Ganymede" | "Io";
 
 export default function Planet({ moon }: { moon?: Moon }) {
+  const [fallback, setFallback] = useState(false);
   const mask = useId();
   const surface = useRef<HTMLCanvasElement>(null);
   const [dust, setDust] = useState(false);
@@ -23,47 +24,64 @@ export default function Planet({ moon }: { moon?: Moon }) {
     let visible = false;
     let disposed = false;
     let loading = false;
-    let frame = 0;
-    let elapsed = 0;
-    let last = 0;
-    let render: ((time: number) => void) | undefined;
+    let worker: Worker | undefined;
+    let clock: ((running: boolean) => void) | undefined;
+    const sky = canvas.closest(".sky");
+    const root = document.documentElement;
 
-    function paint(now: number) {
-      if (now - last >= 48) {
-        elapsed += Math.min(now - last, 100);
-        last = now;
-        render?.(elapsed);
+    function running() {
+      return !disposed && visible && !document.hidden && !reduce.matches &&
+        !root.hasAttribute("data-drift-paused") && !root.hasAttribute("data-travel") &&
+        canvas.parentElement?.style.visibility !== "hidden";
+    }
+
+    function switchToLocalCanvas() {
+      // A transferred canvas must be replaced before using a local context.
+      if (!disposed) setFallback(true);
+    }
+
+    async function start() {
+      loading = true;
+      const entrances = sky?.getAnimations({ subtree: true })
+        .filter(a => a instanceof CSSAnimation && ["orbital-entry", "moon-entry"].includes(a.animationName));
+      if (entrances?.length) await Promise.allSettled(entrances.map(a => a.finished));
+      if (!running()) {
+        loading = false;
+        return;
       }
-      frame = requestAnimationFrame(paint);
+      const size = Math.min(384, Math.ceil(Math.min(canvas.clientWidth, canvas.clientHeight) * 1.5));
+      if (!fallback && typeof Worker !== "undefined" && "transferControlToOffscreen" in canvas) {
+        try {
+          worker = new Worker(new URL("./surface.worker.ts", import.meta.url));
+          worker.onerror = switchToLocalCanvas;
+          worker.onmessage = ({ data }) => {
+            if (disposed) return;
+            if (data === "ready") canvas.classList.add("ready");
+            else switchToLocalCanvas();
+          };
+          const target = canvas.transferControlToOffscreen();
+          worker.postMessage({ canvas: target, size, moon }, [target]);
+        } catch {
+          switchToLocalCanvas();
+        }
+        return;
+      }
+      const { createSurface, surfaceClock } = await import("./planetSurface");
+      if (disposed) return;
+      const render = await createSurface(canvas, size, moon);
+      if (!render || disposed) return;
+      render(0);
+      canvas.classList.add("ready");
+      clock = surfaceClock(render);
+      clock(running());
     }
 
     function update() {
-      cancelAnimationFrame(frame);
-      if (disposed || !visible || document.hidden || reduce.matches ||
-          document.documentElement.hasAttribute("data-drift-paused") ||
-          document.documentElement.hasAttribute("data-travel") ||
-          canvas.parentElement?.style.visibility === "hidden") return;
-      if (render) {
-        last = performance.now();
-        frame = requestAnimationFrame(paint);
-      } else if (!loading) {
-        loading = true;
-        import("./planetSurface").then(async ({ createSurface }) => {
-          // Let the last satellite settle before generating Callisto's clouds.
-          if (!moon) {
-            const entrances = canvas.closest(".sky")?.getAnimations({ subtree: true })
-              .filter((animation) => animation instanceof CSSAnimation &&
-                ["orbital-entry", "moon-entry"].includes(animation.animationName));
-            await Promise.allSettled(entrances?.map((animation) => animation.finished) ?? []);
-          }
-          if (disposed) return;
-          render = await createSurface(canvas, moon);
-          if (!disposed && render) {
-            render(0);
-            canvas.classList.add("ready");
-            update();
-          }
-        }).catch(() => {
+      const active = running();
+      if (worker) worker.postMessage({ running: active });
+      else if (clock) clock(active);
+      else if (active && !loading) {
+        start().catch(() => {
           // The static artwork remains visible if the optional layer fails.
         });
       }
@@ -71,9 +89,10 @@ export default function Planet({ moon }: { moon?: Moon }) {
 
     const viewport = new IntersectionObserver(([entry]) => {
       visible = entry.isIntersecting;
+      sky?.toggleAttribute("data-offscreen", !visible);
       update();
     });
-    viewport.observe(canvas);
+    viewport.observe(sky ?? canvas);
     const pause = new MutationObserver(update);
     pause.observe(document.documentElement, {
       attributeFilter: ["data-drift-paused", "data-travel"],
@@ -86,25 +105,27 @@ export default function Planet({ moon }: { moon?: Moon }) {
     reduce.addEventListener("change", update);
     return () => {
       disposed = true;
-      cancelAnimationFrame(frame);
+      worker?.terminate();
+      clock?.(false);
+      sky?.removeAttribute("data-offscreen");
       viewport.disconnect();
       pause.disconnect();
       document.removeEventListener("visibilitychange", update);
       reduce.removeEventListener("change", update);
     };
-  }, [moon]);
+  }, [moon, fallback]);
 
   if (moon) {
     return (
       <div className="destination" data-world={moon} aria-hidden="true">
-        <canvas ref={surface} className="planet-surface" />
+        <canvas key={fallback ? "local" : "worker"} ref={surface} className="planet-surface" />
       </div>
     );
   }
 
   return (
     <div className="planet" aria-hidden="true">
-      <canvas ref={surface} className="planet-surface" />
+      <canvas key={fallback ? "local" : "worker"} ref={surface} className="planet-surface" />
       <svg className="ring-dust" viewBox="0 0 1600 1120" fill="none">
         <defs>
           <clipPath id={mask}>

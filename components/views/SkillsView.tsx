@@ -1,6 +1,5 @@
 "use client";
 import { JSX } from "react";
-import NavBar from "@/components/Navbar";
 import Planet from "@/components/Planet";
 import Footer from "@/components/Footer";
 import { skillCategories } from "@/lib/data";
@@ -8,7 +7,6 @@ import { skillCategories } from "@/lib/data";
 export default function SkillsView(): JSX.Element {
   return (
     <div className="min-h-screen flex flex-col items-center pt-6 bg-transparent text-foreground">
-      <NavBar />
 
       <main
         id="main-content"

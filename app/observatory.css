@@ -299,6 +299,7 @@ main a.bg-primary:hover {
   to { transform: rotate(360deg); }
 }
 [data-drift-paused] .ring-track,
+.sky[data-offscreen] :is(.ring-track, .transit),
 [data-travel] .ring-track {
   animation-play-state: paused;
 }
@@ -384,6 +385,7 @@ html:not([data-warp]) .sky:hover .planet {
     transition: opacity 320ms ease-out;
   }
   [data-travel] :is(main, footer) {
+    will-change: opacity;
     opacity: 0;
     transition: opacity 360ms 200ms ease-in;
   }
@@ -445,6 +447,7 @@ html:not([data-warp]) .sky:hover .planet {
     .sky .moon:nth-of-type(2) { animation-delay: -20s; }
     .sky .moon:nth-of-type(3) { animation-delay: -68s; }
     [data-drift-paused] .sky .moon,
+    .sky[data-offscreen] .moon,
     [data-travel] .sky .moon,
     .sky:focus-within .moon,
     .sky:has(.moon:active) .moon {
@@ -576,9 +579,10 @@ html:not([data-warp]) .sky:hover .planet {
   aspect-ratio: 1;
   top: var(--globe-top);
   right: 4%;
-  overflow: hidden;
 }
 .destination .planet-surface {
+  /* Pixels beyond the limb are already transparent in the surface texture. */
+  will-change: opacity;
   width: 100%;
   height: 100%;
 }
@@ -632,6 +636,8 @@ html:not([data-warp]) .sky:hover .planet {
     animation: identify 450ms ease-out 650ms backwards;
   }
   html:not([data-drift-paused]) .wordmark {
+    /* Repaint only the lettering during the sweep, not the full fixed header. */
+    will-change: transform;
     background: linear-gradient(
       105deg,
       var(--muted-foreground) 38%,
@@ -661,6 +667,7 @@ html:not([data-warp]) .sky:hover .planet {
 }
 .warp {
   position: fixed;
+  contain: layout;
   bottom: 12px;
   right: 16px;
   z-index: 10;
@@ -811,7 +818,12 @@ article[data-project] a.text-lg {
 .preview img {
   transition: transform 0.6s;
 }
-.preview:is(:hover, :focus-visible, :active) img {
+.projects .preview {
+  isolation: isolate;
+  will-change: transform;
+}
+.preview:is(:focus-visible, :active) img,
+:where(main:not([data-await-pointer])) .preview:hover img {
   transform: scale(1.055);
 }
 article li::marker {
@@ -1163,7 +1175,8 @@ footer a {
     0/24px 24px;
   mask-image: linear-gradient(transparent 25%, black, transparent 75%);
 }
-article:is(:hover, :focus-within, :active) .preview::after {
+article:is(:focus-within, :active) .preview::after,
+:where(main:not([data-await-pointer])) article:hover .preview::after {
   animation: sweep 1.2s ease-out;
 }
 @keyframes sweep {

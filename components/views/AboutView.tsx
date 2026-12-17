@@ -2,7 +2,6 @@
 import { JSX } from "react";
 import Link from "next/link";
 import { GraduationCap } from "lucide-react";
-import NavBar from "@/components/Navbar";
 import Planet from "@/components/Planet";
 import Footer from "@/components/Footer";
 import ResumeButton from "@/components/ResumeButton";
@@ -11,7 +10,6 @@ import { education, socialLinks } from "@/lib/data";
 export default function AboutView(): JSX.Element {
   return (
     <div className="min-h-screen flex flex-col items-center pt-6 bg-transparent text-foreground">
-      <NavBar />
 
       <main
         id="main-content"

@@ -6,7 +6,6 @@ import { JSX, Suspense } from "react";
 import { preload } from "react-dom";
 import orbit from "@/app/orbit.webp";
 import { ArrowRight, GraduationCap, Mail } from "lucide-react";
-import NavBar from "@/components/Navbar";
 import Planet from "@/components/Planet";
 import Footer from "@/components/Footer";
 import SkillBadge from "@/components/SkillBadge";
@@ -28,7 +27,6 @@ export default function HomeView(): JSX.Element {
   preload(orbit.src, { as: "image", fetchPriority: "high" });
   return (
     <div className="min-h-screen flex flex-col items-center bg-transparent text-foreground">
-      <NavBar />
 
       <main
         id="main-content"
