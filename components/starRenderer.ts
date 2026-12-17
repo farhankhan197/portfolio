@@ -14,6 +14,7 @@ export function createSky(canvas: HTMLCanvasElement | OffscreenCanvas) {
   const ctx = canvas.getContext("2d");
   if (!ctx) throw new Error("Canvas unavailable");
   let w = 0, h = 0, ratio = 0, frame = 0, last = 0;
+  let lastTick = 0;
   let dark = false, drifting = false, hidden = false;
   let rampMs = 0, rampStart = 0, pulse = 0;
   let initialSpeed = 0, speed = 0, distance = 0;
@@ -73,9 +74,12 @@ export function createSky(canvas: HTMLCanvasElement | OffscreenCanvas) {
   function draw(now: number) {
     frame = 0;
     const elapsed = now - last;
-    // Leave high-refresh displays headroom for the moving planets.
+    // Pick the display tick nearest the target interval. A hard 15 ms
+    // cutoff skips every other frame on 75 Hz and 90 Hz screens.
+    const tick = Math.min(17, now - lastTick);
+    lastTick = now;
     const warping = rampMs || speed || now < pulse || streak;
-    if ((drifting || warping) && elapsed < (warping ? 15 : 32)) {
+    if ((drifting || warping) && elapsed + tick / 2 < (warping ? 16 : 32)) {
       schedule();
       return;
     }

@@ -310,6 +310,10 @@ main a.bg-primary:hover {
     animation: orbit-dust linear 1.35s infinite;
   }
   .ring-dust {
+    /* Composite the rotating tracks together for the fade into warp. */
+    contain: paint;
+    isolation: isolate;
+    will-change: opacity;
     animation: identify 450ms ease-out 1.25s backwards;
   }
   [data-travel] .ring-dust {
