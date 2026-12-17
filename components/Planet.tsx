@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useId, useRef } from "react";
+import { useEffect, useId, useRef, useState } from "react";
 
 // Radii are in the original 1600 × 1120 illustration's coordinate system.
 const tracks = [443, 479, 495, 516, 539, 562, 581, 601, 627, 650, 672, 691, 712, 755];
@@ -10,6 +10,12 @@ export type Moon = "Europa" | "Ganymede" | "Io";
 export default function Planet({ moon }: { moon?: Moon }) {
   const mask = useId();
   const surface = useRef<HTMLCanvasElement>(null);
+  const [dust, setDust] = useState(false);
+  useEffect(() => {
+    if (moon) return;
+    const timer = window.setTimeout(() => setDust(true), 650);
+    return () => clearTimeout(timer);
+  }, [moon]);
 
   useEffect(() => {
     const canvas = surface.current!;
@@ -34,17 +40,22 @@ export default function Planet({ moon }: { moon?: Moon }) {
     function update() {
       cancelAnimationFrame(frame);
       if (disposed || !visible || document.hidden || reduce.matches ||
-          document.documentElement.hasAttribute("data-drift-paused")) return;
+          document.documentElement.hasAttribute("data-drift-paused") ||
+          document.documentElement.hasAttribute("data-travel") ||
+          canvas.parentElement?.style.visibility === "hidden") return;
       if (render) {
         last = performance.now();
         frame = requestAnimationFrame(paint);
       } else if (!loading) {
         loading = true;
         import("./planetSurface").then(async ({ createSurface }) => {
-          const entrance = canvas.parentElement?.getAnimations().find(
-            (animation) => animation instanceof CSSAnimation && animation.animationName === "orbital-entry",
-          );
-          await entrance?.finished;
+          // Let the last satellite settle before generating Callisto's clouds.
+          if (!moon) {
+            const entrances = canvas.closest(".sky")?.getAnimations({ subtree: true })
+              .filter((animation) => animation instanceof CSSAnimation &&
+                ["orbital-entry", "moon-entry"].includes(animation.animationName));
+            await Promise.allSettled(entrances?.map((animation) => animation.finished) ?? []);
+          }
           if (disposed) return;
           render = await createSurface(canvas, moon);
           if (!disposed && render) {
@@ -64,7 +75,13 @@ export default function Planet({ moon }: { moon?: Moon }) {
     });
     viewport.observe(canvas);
     const pause = new MutationObserver(update);
-    pause.observe(document.documentElement, { attributeFilter: ["data-drift-paused"] });
+    pause.observe(document.documentElement, {
+      attributeFilter: ["data-drift-paused", "data-travel"],
+    });
+    // A flight temporarily covers the destination with the same artwork.
+    if (moon && canvas.parentElement) {
+      pause.observe(canvas.parentElement, { attributeFilter: ["style"] });
+    }
     document.addEventListener("visibilitychange", update);
     reduce.addEventListener("change", update);
     return () => {
@@ -101,7 +118,7 @@ export default function Planet({ moon }: { moon?: Moon }) {
         <g transform="translate(800 560) rotate(-23.95)">
           <g clipPath={`url(#${mask})`}>
             <g transform="scale(1 .21448)" strokeLinecap="round">
-              {tracks.map((radius, index) => (
+              {dust && tracks.map((radius, index) => (
                 <g
                   key={radius}
                   className="ring-track"
@@ -129,6 +146,7 @@ export default function Planet({ moon }: { moon?: Moon }) {
           </g>
         </g>
       </svg>
+      <span className="transit" />
     </div>
   );
 }

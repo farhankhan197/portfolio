@@ -48,7 +48,7 @@ export default function ProjectCard({ project, index }: ProjectCardProps) {
                 href={project.githubUrl}
                 target="_blank"
                 rel="noopener noreferrer"
-                aria-label={`${project.title} GitHub repository`}
+                aria-label={`Repo — ${project.title} GitHub repository`}
                 className="inline-flex items-center gap-1.5 rounded-md border border-border/70 bg-muted/60 px-2.5 py-1 font-mono text-xs text-muted-foreground transition-colors hover:border-foreground/45 hover:text-foreground"
               >
                 <GithubIcon size={14} className="h-3.5 w-3.5" />

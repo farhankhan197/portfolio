@@ -2,7 +2,9 @@
 import Image from "next/image";
 import { Doto } from "next/font/google";
 import Link from "next/link";
-import { JSX } from "react";
+import { JSX, Suspense } from "react";
+import { preload } from "react-dom";
+import orbit from "@/app/orbit.webp";
 import { ArrowRight, GraduationCap, Mail } from "lucide-react";
 import NavBar from "@/components/Navbar";
 import Planet from "@/components/Planet";
@@ -23,6 +25,7 @@ import {
 const doto = Doto({ subsets: ["latin"], weight: "900", display: "swap" });
 
 export default function HomeView(): JSX.Element {
+  preload(orbit.src, { as: "image", fetchPriority: "high" });
   return (
     <div className="min-h-screen flex flex-col items-center bg-transparent text-foreground">
       <NavBar />
@@ -128,96 +131,102 @@ export default function HomeView(): JSX.Element {
           </div>
         </section>
 
-        {/* Work Experience */}
-        <section>
-          <div className="flex items-baseline justify-between mb-6">
-            <h2 className="text-2xl font-bold tracking-tight">
-              Work Experience
-            </h2>
-            <span className="font-mono text-xs text-muted-foreground">
-              {workExperience.length} roles
-            </span>
-          </div>
-          <div>
-            {workExperience.map((experience, index) => (
-              <ExperienceCard
-                key={experience.company}
-                experience={experience}
-                index={index}
-                isLast={index === workExperience.length - 1}
-              />
-            ))}
-          </div>
-        </section>
-
-        {/* Featured Projects */}
-        <section>
-          <div className="flex items-baseline justify-between mb-6">
-            <h2 className="text-2xl font-bold tracking-tight">
-              Featured Projects
-            </h2>
-            <Link
-              href="/projects"
-              className="inline-flex items-center gap-1 text-sm font-medium text-muted-foreground hover:text-foreground transition-colors"
-            >
-              All projects ({projects.length})
-              <ArrowRight className="h-3.5 w-3.5" />
-            </Link>
-          </div>
-          <div className="grid grid-cols-1 gap-6">
-            {projects.slice(0, 4).map((project, index) => (
-              <ProjectCard
-                key={project.title}
-                project={project}
-                index={index}
-              />
-            ))}
-          </div>
-        </section>
-
-        {/* Skills & Education */}
-        <section className="grid grid-cols-1 md:grid-cols-3 gap-6">
-          <div className="md:col-span-2 rounded-2xl border border-border/80 bg-background/55 backdrop-blur-lg p-6 shadow-sm">
-            <div className="flex items-baseline justify-between mb-4">
-              <h2 className="text-xl font-bold tracking-tight">Core Stack</h2>
-              <Link
-                href="/skills"
-                className="inline-flex items-center gap-1 text-xs font-medium text-muted-foreground hover:text-foreground transition-colors"
-              >
-                Full breakdown
-                <ArrowRight className="h-3 w-3" />
-              </Link>
+        <Suspense fallback={null}>
+          {/* Work Experience */}
+          <section>
+            <div className="flex items-baseline justify-between mb-6">
+              <h2 className="text-2xl font-bold tracking-tight">
+                Work Experience
+              </h2>
+              <span className="font-mono text-xs text-muted-foreground">
+                {workExperience.length} roles
+              </span>
             </div>
-            <div className="flex flex-wrap gap-2.5">
-              {skills.map((skill) => (
-                <SkillBadge key={skill.name} skill={skill} />
+            <div>
+              {workExperience.map((experience, index) => (
+                <ExperienceCard
+                  key={experience.company}
+                  experience={experience}
+                  index={index}
+                  isLast={index === workExperience.length - 1}
+                />
               ))}
             </div>
-          </div>
+          </section>
 
-          <div className="rounded-2xl border border-border/80 bg-background/55 backdrop-blur-lg p-6 shadow-sm">
-            <div className="flex items-center gap-2 mb-4">
-              <GraduationCap className="h-5 w-5 text-muted-foreground" />
-              <h2 className="text-xl font-bold tracking-tight">Education</h2>
+        </Suspense>
+        <Suspense fallback={null}>
+          {/* Featured Projects */}
+          <section>
+            <div className="flex items-baseline justify-between mb-6">
+              <h2 className="text-2xl font-bold tracking-tight">
+                Featured Projects
+              </h2>
+              <Link
+                href="/projects"
+                className="inline-flex items-center gap-1 text-sm font-medium text-muted-foreground hover:text-foreground transition-colors"
+              >
+                All projects ({projects.length})
+                <ArrowRight className="h-3.5 w-3.5" />
+              </Link>
             </div>
-            {education.map((edu) => (
-              <div key={edu.institution}>
-                <p className="font-semibold text-sm leading-snug">
-                  {edu.institution}
-                </p>
-                <p className="text-sm text-muted-foreground mt-1">
-                  {edu.degree}
-                </p>
-                <div className="mt-3 flex flex-wrap items-center gap-2 font-mono text-xs text-muted-foreground">
-                  <span className="rounded bg-muted px-2 py-0.5 text-foreground/85">
-                    {edu.score}
-                  </span>
-                  <span>{edu.duration}</span>
-                </div>
+            <div className="grid grid-cols-1 gap-6">
+              {projects.slice(0, 4).map((project, index) => (
+                <ProjectCard
+                  key={project.title}
+                  project={project}
+                  index={index}
+                />
+              ))}
+            </div>
+          </section>
+
+        </Suspense>
+        <Suspense fallback={null}>
+          {/* Skills & Education */}
+          <section className="grid grid-cols-1 md:grid-cols-3 gap-6">
+            <div className="md:col-span-2 rounded-2xl border border-border/80 bg-background/55 backdrop-blur-lg p-6 shadow-sm">
+              <div className="flex items-baseline justify-between mb-4">
+                <h2 className="text-xl font-bold tracking-tight">Core Stack</h2>
+                <Link
+                  href="/skills"
+                  className="inline-flex items-center gap-1 text-xs font-medium text-muted-foreground hover:text-foreground transition-colors"
+                >
+                  Full breakdown
+                  <ArrowRight className="h-3 w-3" />
+                </Link>
               </div>
-            ))}
-          </div>
-        </section>
+              <div className="flex flex-wrap gap-2.5">
+                {skills.map((skill) => (
+                  <SkillBadge key={skill.name} skill={skill} />
+                ))}
+              </div>
+            </div>
+
+            <div className="rounded-2xl border border-border/80 bg-background/55 backdrop-blur-lg p-6 shadow-sm">
+              <div className="flex items-center gap-2 mb-4">
+                <GraduationCap className="h-5 w-5 text-muted-foreground" />
+                <h2 className="text-xl font-bold tracking-tight">Education</h2>
+              </div>
+              {education.map((edu) => (
+                <div key={edu.institution}>
+                  <p className="font-semibold text-sm leading-snug">
+                    {edu.institution}
+                  </p>
+                  <p className="text-sm text-muted-foreground mt-1">
+                    {edu.degree}
+                  </p>
+                  <div className="mt-3 flex flex-wrap items-center gap-2 font-mono text-xs text-muted-foreground">
+                    <span className="rounded bg-muted px-2 py-0.5 text-foreground/85">
+                      {edu.score}
+                    </span>
+                    <span>{edu.duration}</span>
+                  </div>
+                </div>
+              ))}
+            </div>
+          </section>
+        </Suspense>
       </main>
 
       <Footer />

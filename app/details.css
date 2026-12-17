@@ -1,0 +1,122 @@
+/* A dark lunar silhouette crosses the bright hemisphere once per long orbit. */
+.transit {
+  position: absolute;
+  width: 6.4%;
+  aspect-ratio: 1;
+  left: 47%;
+  top: 41%;
+  border-radius: 50%;
+  background: radial-gradient(circle at 18% 16%, #373737, #080808 55%);
+  border: 1px solid #ffffff40;
+  box-shadow: -1px -1px 2px #fffb, 0 0 12px #fff5, 9px 11px 6px #0008;
+  opacity: 0;
+}
+@keyframes eclipse {
+  0%, 91% { transform: translate(-430%, 140%); opacity: 0; }
+  92% { opacity: 1; }
+  99% { opacity: 1; }
+  100% { transform: translate(430%, -175%); opacity: 0; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .transit { animation: eclipse 148s linear -70s infinite; }
+  [data-drift-paused] .transit, [data-warp] .transit,
+  [data-drift-paused] .horizon canvas, [data-drift-paused] .ship {
+    animation-play-state: paused;
+  }
+}
+@media (max-width: 1030px) and (min-width: 768px) {
+  #pages { gap: 17px; left: 50%; font-size: 13px; }
+  .switches { gap: 5px; }
+  .switches button { width: 36px; height: 36px; }
+  .brand { font-size: 18px; gap: 5px; }
+  .brand svg { width: 28px; }
+}
+@media (max-width: 380px) {
+  .switches { gap: 4px; }
+  .switches button { width: 36px; height: 36px; }
+  .brand { font-size: 17px; gap: 4px; }
+  .brand svg { width: 26px; }
+}
+@media (max-width: 349px) {
+  .switches button { width: 34px; height: 34px; }
+}
+body:has(.console[open]) { overflow: hidden; }
+.console {
+  margin: auto;
+  width: min(94vw, 570px);
+  max-height: 88dvh;
+  color: var(--foreground);
+  background: var(--background);
+  font: 14px/1.5 var(--font-geist-mono), monospace;
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  box-shadow: 0 16px 100px #0004;
+}
+.console::backdrop { background: #0009; }
+.console:has(.horizon) { width: min(92vw, 800px); }
+.console header, .console form, .console button {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.console header {
+  height: 54px;
+  padding: 0 10px 0 20px;
+  font-size: 13px;
+  border-bottom: 1px solid var(--border);
+}
+.console header span, .commands span, .console input::placeholder { color: var(--muted-foreground); }
+.console button { min-height: 42px; min-width: 42px; justify-content: center; border-radius: 8px; }
+.console button:hover { background: var(--muted); }
+.console header button, .commands span { margin-left: auto; }
+.console form { margin: 10px 16px; padding: 0 0 0 6px; border: none; gap: 8px; }
+.console form:focus-within { box-shadow: inset 0 -1px var(--muted-foreground); }
+.console input { flex: 1; width: 0; font-size: 16px; outline: none !important; }
+.console label { font-weight: 600; }
+.console p:not(:empty) { margin: 12px 22px; font-size: 12px; }
+.commands { padding: 0 10px 10px; overflow-y: auto; max-height: min(51dvh, 390px); scrollbar-width: thin; }
+.commands button { width: 100%; padding-inline: 12px; min-height: 38px; gap: 12px; }
+.commands b { font-weight: 500; }
+.commands svg { opacity: 0; }
+.commands button[aria-selected=true] { background: var(--foreground); color: var(--background); }
+.commands button[aria-selected=true] svg { opacity: 1; }
+.commands button[aria-selected=true] span { color: inherit; }
+.commands span { font-size: 12px; }
+.keyguide { display: flex; gap: 18px; border-top: 1px solid var(--border); font-size: 11px; padding: 14px 22px; color: var(--muted-foreground); }
+.keyguide span:last-child { margin-left: auto; }
+@media (max-width: 550px) {
+  .console { font-size: 13px; }
+  .console form { margin-inline: 10px; }
+  .console label { font-size: 12px; }
+  .commands button { min-height: 44px; padding-inline: 6px; gap: 5px; }
+  .commands span { font-size: 11px; }
+  .keyguide { gap: 10px; padding-inline: 12px; }
+  .keyguide span:first-child { display: none; }
+}
+.horizon { overflow: hidden; position: relative; background: #050505; }
+.horizon canvas { width: 100%; opacity: 0; transition: opacity .65s; }
+.horizon canvas.ready { opacity: 1; animation: approach 16s ease-in-out alternate infinite; }
+@keyframes approach { to { transform: scale(1.16) rotate(4deg); } }
+.horizon button { position: relative; margin: 0 auto 8px; padding: 0 12px; background: #050505; color: white; font-size: 13px; }
+.horizon button:hover { background: #252525; }
+.horizon button:focus-visible { outline-color: white !important; }
+
+.lost {
+  display: grid;
+  justify-items: center;
+  text-align: center;
+  align-content: center;
+  min-height: 100dvh;
+  padding: calc(var(--mast-height) + 100px) 6% 90px;
+}
+.lost h1 { font-size: clamp(92px, 19vw, 184px); line-height: .96; letter-spacing: -.055em; }
+.lost h2 { font-size: 28px; font-weight: 600; letter-spacing: -.04em; margin: 20px 0 10px; }
+.lost p { max-width: 340px; color: var(--muted-foreground); }
+.lost a { display: inline-flex; align-items: center; gap: 10px; background: var(--foreground); color: var(--background); border-radius: 8px; margin-top: 26px; padding: 12px 21px; font-size: 14px; font-weight: 600; }
+.beacon { position: relative; }
+.beacon svg { position: absolute; width: 42%; right: -16%; top: -38%; overflow: visible; }
+.ship { transform-origin: center; animation: adrift 11s ease-in-out alternate infinite; }
+@keyframes adrift {
+  from { transform: translate(-8px, 0px) rotate(-14deg); }
+  to { transform: translate(14px, -20px) rotate(7deg); }
+}

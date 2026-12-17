@@ -24,7 +24,7 @@ async function cloudMap() {
     Math.sin((i * Math.PI * 2) / columns),
   );
   for (let y = 0; y < rows; y++) {
-    if (y % 32 === 0) await nextFrame();
+    if (y % 16 === 0) await nextFrame();
     const latitude = (2 * y) / rows - 1;
     const bend = 1 - latitude * latitude;
     for (let x = 0; x < columns; x++) {
@@ -73,7 +73,7 @@ export async function createSurface(canvas: HTMLCanvasElement, moon?: string) {
 
   // The camera, sunlight and ring shadow stay fixed as longitude advances.
   for (let i = 0; i < samples.length; i++) {
-    if (i % 16384 === 0) {
+    if (i % 8192 === 0) {
       await nextFrame();
       if (!canvas.isConnected) return;
     }

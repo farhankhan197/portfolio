@@ -45,6 +45,15 @@ body {
 .dark .stars {
   opacity: 0.86;
 }
+/* Defer distant cards until the browser approaches them on scroll. */
+@supports (content-visibility: auto) {
+  .home > section:not(.hero),
+  .projects > .grid > *,
+  .skills .inventory > section {
+    content-visibility: auto;
+    contain-intrinsic-block-size: auto 360px;
+  }
+}
 button {
   cursor: pointer;
 }
@@ -243,8 +252,8 @@ main a.bg-primary:hover {
 }
 .sky {
   position: absolute;
-  width: 55%;
-  right: -5%;
+  width: 52%;
+  right: -4%;
   top: 50%;
   transform: translateY(-54%);
   aspect-ratio: 1.43;
@@ -289,14 +298,22 @@ main a.bg-primary:hover {
 @keyframes orbit-dust {
   to { transform: rotate(360deg); }
 }
-[data-drift-paused] .ring-track {
+[data-drift-paused] .ring-track,
+[data-travel] .ring-track {
   animation-play-state: paused;
 }
 /* Independent transforms keep warp and hover responsive during arrival. */
 @media (prefers-reduced-motion: no-preference) {
   .ring-track {
     transform-origin: 0 0;
-    animation: orbit-dust linear infinite;
+    animation: orbit-dust linear 1.35s infinite;
+  }
+  .ring-dust {
+    animation: identify 450ms ease-out 1.25s backwards;
+  }
+  [data-travel] .ring-dust {
+    opacity: 0;
+    transition: opacity 180ms;
   }
   .planet {
     animation: orbital-entry 1.25s cubic-bezier(0.2, 0.68, 0.26, 1) backwards;
@@ -313,7 +330,7 @@ main a.bg-primary:hover {
     --arrival: 300ms;
     --approach: 6vw -6vh;
   }
-  /* Keep the link hit areas fixed while the artwork flies in. */
+  /* The entrance is independent of the link's orbit. */
   .moon .satellite {
     animation: moon-entry 1.1s cubic-bezier(0.18, 0.65, 0.28, 1) var(--arrival) backwards;
   }
@@ -399,6 +416,75 @@ html:not([data-warp]) .sky:hover .planet {
   flex-direction: column-reverse;
   --diameter: clamp(8px, 0.7vw, 11px);
 }
+/* Counter-rotate the labels. Matching transform lists let the compositor
+   interpolate each orbit without recomputing a motion path every frame. */
+@keyframes circle-callisto {
+  from {
+    transform: translate3d(-50%, -50%, 0) scaleY(var(--flatten))
+      rotate(0turn) translateX(var(--radius)) rotate(0turn) scaleY(var(--restore));
+  }
+  to {
+    transform: translate3d(-50%, -50%, 0) scaleY(var(--flatten))
+      rotate(1turn) translateX(var(--radius)) rotate(-1turn) scaleY(var(--restore));
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  @supports (width: 1cqw) {
+    .sky {
+      container-type: inline-size;
+      --radius: 36cqw;
+      --flatten: 0.913;
+      --restore: 1.0953;
+    }
+    .sky .moon {
+      inset: 50% auto auto 50%;
+      width: max-content;
+      animation: circle-callisto 72s linear infinite;
+    }
+    .sky .moon:nth-of-type(1) { animation-delay: -44s; }
+    .sky .moon:nth-of-type(2) { animation-delay: -20s; }
+    .sky .moon:nth-of-type(3) { animation-delay: -68s; }
+    [data-drift-paused] .sky .moon,
+    [data-travel] .sky .moon,
+    .sky:focus-within .moon,
+    .sky:has(.moon:active) .moon {
+      animation-play-state: paused;
+    }
+    @media (hover: hover) {
+      .sky:has(.moon:hover) .moon {
+        animation-play-state: paused;
+      }
+    }
+    .moon .world-name {
+      background: color-mix(in srgb, var(--background) 90%, transparent);
+      border-radius: 4px;
+      padding: 1px 3px;
+    }
+    .sky {
+      --caption-top: calc(100% + 32px);
+    }
+    body:has(.home) .warp {
+      margin-top: 62px;
+    }
+    @media (min-width: 768px) and (max-width: 1050px) {
+      .sky {
+        --radius: 33cqw;
+        --flatten: 1;
+        --restore: 1;
+      }
+    }
+    @media (max-width: 767px) {
+      .hero .sky {
+        margin-block: 36px 62px;
+      }
+    }
+  }
+}
+@media (max-width: 767px), (prefers-reduced-motion: reduce) {
+  .ring-track:not(:nth-child(3n + 1)) {
+    display: none;
+  }
+}
 [data-world="Europa"] { --terrain: url("/moons/europa.webp"); }
 [data-world="Ganymede"] { --terrain: url("/moons/ganymede.webp"); }
 [data-world="Io"] { --terrain: url("/moons/io.webp"); }
@@ -471,7 +557,7 @@ html:not([data-warp]) .sky:hover .planet {
   position: absolute;
   left: 50%;
   translate: -50% 0;
-  top: 88%;
+  top: var(--caption-top, 88%);
   font-size: 13px;
   color: var(--foreground);
   letter-spacing: 0.3em;
@@ -480,8 +566,6 @@ html:not([data-warp]) .sky:hover .planet {
   position: fixed;
   top: 0;
   left: 0;
-  width: 320px;
-  height: 320px;
   z-index: 35;
   pointer-events: none;
   will-change: transform;
@@ -556,7 +640,10 @@ html:not([data-warp]) .sky:hover .planet {
     ) 100% 0 / 300% 100%;
     background-clip: text;
     color: transparent;
-    animation: signal-wave 4s ease-in-out infinite;
+    animation: signal-wave 4s ease-in-out 1.4s infinite;
+  }
+  html[data-travel]:not([data-drift-paused]) .wordmark {
+    animation-play-state: paused;
   }
 }
 @keyframes identify {
@@ -622,8 +709,11 @@ body:has(.home) .warp {
   position: absolute;
   top: var(--warp-y, -100px);
   bottom: auto;
-  right: calc(50% - min(24.2vw, 319px));
+  right: calc(50% - min(24.64vw, 324.8px));
   transform: translateX(50%);
+}
+[data-drift-paused] .warp {
+  display: none;
 }
 .warp:hover {
   color: var(--signal);
@@ -973,6 +1063,9 @@ footer a {
   }
 }
 @media (min-width: 768px) and (max-width: 1050px) {
+  body:has(.home) .warp {
+    right: 24.04%;
+  }
   .sky {
     width: 49%;
   }

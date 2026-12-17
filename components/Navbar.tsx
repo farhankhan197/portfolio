@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { Menu, Pause, Play, X } from "lucide-react";
+import { Menu, Pause, Play, Terminal, X } from "lucide-react";
 import { ModeToggle } from "@/components/ModeToggle";
 import { navItems } from "@/lib/data";
 
@@ -57,6 +57,18 @@ export default function Navbar() {
           <span className="wordmark">Starfield</span>
         </Link>
         <div className="switches">
+          <button
+            aria-label="Open terminal"
+            aria-haspopup="dialog"
+            aria-keyshortcuts="Control+k Meta+k"
+            title="Terminal (Ctrl / ⌘ K)"
+            onClick={() => {
+              setOpen(false);
+              window.dispatchEvent(new Event("open-terminal"));
+            }}
+          >
+            <Terminal size={17} />
+          </button>
           <button
             className="drift-toggle"
             aria-label={paused ? "Resume starfield" : "Pause starfield"}

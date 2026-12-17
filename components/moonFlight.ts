@@ -8,7 +8,8 @@ export function launchMoon(source: HTMLElement, duration: number, onEnd: () => v
   body.setAttribute("aria-hidden", "true");
   const start = source.getBoundingClientRect();
   document.body.append(body);
-  const size = body.offsetWidth;
+  const size = 320;
+  body.style.width = body.style.height = `${size}px`;
   const centered = (x: number, y: number, diameter: number) =>
     `translate3d(${x - size / 2}px,${y - size / 2}px,0) scale(${diameter / size})`;
   const at = (r: DOMRect) => centered(r.x + r.width / 2, r.y + r.height / 2, r.width);
@@ -16,9 +17,11 @@ export function launchMoon(source: HTMLElement, duration: number, onEnd: () => v
     Math.min(innerWidth * 0.7, innerHeight * 0.54, 420));
   source.style.visibility = "hidden";
   let target: HTMLElement | null = null;
+  let landingScroll = 0;
   let motion = body.animate(
     [{ transform: at(start) }, { transform: approach }],
-    { duration, easing: "cubic-bezier(.45,0,.23,1)", fill: "both" },
+    // Keep approaching while the router mounts the destination.
+    { duration: duration + 550, easing: "cubic-bezier(.25,0,.22,1)", fill: "both" },
   );
 
   function cancel() {
@@ -36,7 +39,7 @@ export function launchMoon(source: HTMLElement, duration: number, onEnd: () => v
     if (innerWidth !== width) cancel();
   }
   function followScroll() {
-    if (target) cancel();
+    if (target && Math.abs(scrollY - landingScroll) > 1) cancel();
   }
   window.addEventListener("resize", resize);
   window.addEventListener("scroll", followScroll, { passive: true });
@@ -48,12 +51,14 @@ export function launchMoon(source: HTMLElement, duration: number, onEnd: () => v
       cancel();
       return;
     }
-    target.style.visibility = "hidden";
+    landingScroll = scrollY;
+    const end = at(target.getBoundingClientRect());
     const current = getComputedStyle(body).transform;
+    target.style.visibility = "hidden";
     motion.cancel();
     motion = body.animate(
-      [{ transform: current }, { transform: at(target.getBoundingClientRect()) }],
-      { duration: 560, easing: "cubic-bezier(.36,0,.18,1)", fill: "both" },
+      [{ transform: current }, { transform: end }],
+      { duration: 580, easing: "cubic-bezier(.27,.08,.2,1)", fill: "both" },
     );
     motion.onfinish = cancel;
   }
