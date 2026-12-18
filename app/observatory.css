@@ -414,7 +414,7 @@ html:not([data-warp]) .sky:hover .planet {
   }
   /* The button changes from absolute to fixed when the route swaps.
      Keep its layer through the return to the idle label. */
-  .warp, .warp-label span, .warp svg {
+  body:is(:not(:has(.home)), :has(.home .planet-surface.ready)) .warp {
     will-change: opacity, transform;
   }
   [data-travel] :is(main, footer) {
