@@ -25,9 +25,8 @@ export default function Footer() {
 
         <div className="flex gap-4">
           {socialLinks.map((link) => (
-            <Link
+            <a
               key={link.name}
-              prefetch={false}
               href={link.url}
               target="_blank"
               rel="noopener noreferrer"
@@ -36,7 +35,7 @@ export default function Footer() {
               title={link.name}
             >
               {getSocialIcon(link.iconName)}
-            </Link>
+            </a>
           ))}
         </div>
 

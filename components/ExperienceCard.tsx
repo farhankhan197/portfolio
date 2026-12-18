@@ -1,7 +1,6 @@
 "use client";
 import { useState } from "react";
 import Image from "next/image";
-import Link from "next/link";
 import { ArrowUpRight, ChevronDown } from "lucide-react";
 import { WorkExperience } from "@/lib/types";
 
@@ -57,7 +56,7 @@ export default function ExperienceCard({
           <div className="flex-1 min-w-0">
             <div className="flex flex-wrap items-center justify-between gap-2">
               {hasExternalUrl ? (
-                <Link
+                <a
                   href={experience.url}
                   target="_blank"
                   rel="noopener noreferrer"
@@ -65,7 +64,7 @@ export default function ExperienceCard({
                 >
                   <span>{experience.company}</span>
                   <ArrowUpRight className="h-3.5 w-3.5 text-muted-foreground transition-colors duration-200 group-hover:text-foreground" />
-                </Link>
+                </a>
               ) : (
                 <h3 className="text-base font-semibold text-foreground/90 transition-colors duration-200 group-hover:text-foreground">
                   {experience.company}

@@ -109,9 +109,8 @@ export default function HomeView(): JSX.Element {
 
             <div className="socials">
               {socialLinks.map((link) => (
-                <Link
+                <a
                   key={link.name}
-                  prefetch={false}
                   href={link.url}
                   target={
                     link.url.startsWith("http") || link.url.endsWith(".pdf")
@@ -128,7 +127,7 @@ export default function HomeView(): JSX.Element {
                   className="p-2 rounded-full border border-transparent hover:border-border hover:bg-muted/70 text-muted-foreground hover:text-foreground transition-all"
                 >
                   {getSocialIcon(link.iconName)}
-                </Link>
+                </a>
               ))}
             </div>
           </div>

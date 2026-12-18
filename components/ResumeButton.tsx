@@ -1,6 +1,5 @@
 "use client";
 import { Download } from "lucide-react";
-import Link from "next/link";
 import { socialLinks } from "@/lib/data";
 
 export default function ResumeButton() {
@@ -9,8 +8,7 @@ export default function ResumeButton() {
   if (!resumeLink) return null;
 
   return (
-    <Link
-      prefetch={false}
+    <a
       href={resumeLink}
       target="_blank"
       rel="noopener noreferrer"
@@ -18,6 +16,6 @@ export default function ResumeButton() {
     >
       <Download className="h-4 w-4" />
       Download Resume
-    </Link>
+    </a>
   );
 }

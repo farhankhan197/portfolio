@@ -11,11 +11,20 @@ export default function Planet({ moon }: { moon?: Moon }) {
   const [fallback, setFallback] = useState(false);
   const mask = useId();
   const surface = useRef<HTMLCanvasElement>(null);
-  const [dust, setDust] = useState(false);
+  const [dust, setDust] = useState<"compact" | "full" | null>(null);
   useEffect(() => {
     if (moon) return;
-    const timer = window.setTimeout(() => setDust(true), 650);
-    return () => clearTimeout(timer);
+    // Skip creating the SVG tracks that small screens would hide.
+    const compact = matchMedia("(max-width: 767px), (prefers-reduced-motion: reduce)");
+    const update = () => setDust(compact.matches ? "compact" : "full");
+    const timer = window.setTimeout(() => {
+      update();
+      compact.addEventListener("change", update);
+    }, 650);
+    return () => {
+      clearTimeout(timer);
+      compact.removeEventListener("change", update);
+    };
   }, [moon]);
 
   useEffect(() => {
@@ -140,7 +149,7 @@ export default function Planet({ moon }: { moon?: Moon }) {
           <g transform="translate(800 560) rotate(-23.95)">
             <g clipPath={`url(#${mask})`}>
               <g transform="scale(1 .21448)" strokeLinecap="round">
-                {dust && tracks.map((radius, index) => (
+                {dust && tracks.map((radius, index) => dust === "compact" && index % 3 !== 0 ? null : (
                   <g
                     key={radius}
                     className="ring-track"

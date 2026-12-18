@@ -1,6 +1,5 @@
 "use client";
 import Image from "next/image";
-import Link from "next/link";
 import { ArrowUpRight } from "lucide-react";
 import GithubIcon from "@/components/GithubIcon";
 import { Project } from "@/lib/types";
@@ -16,7 +15,7 @@ export default function ProjectCard({ project, index }: ProjectCardProps) {
       data-project={index}
       className="group flex flex-col md:flex-row overflow-hidden rounded-xl border border-border/80 bg-background/55 backdrop-blur-lg shadow-sm transition-colors duration-200 hover:border-foreground/50 hover:bg-background/75"
     >
-      <Link
+      <a
         href={project.url}
         target="_blank"
         rel="noopener noreferrer"
@@ -29,11 +28,11 @@ export default function ProjectCard({ project, index }: ProjectCardProps) {
           sizes="(max-width: 768px) 100vw, 480px"
           className="object-cover"
         />
-      </Link>
+      </a>
       <div className="flex flex-1 flex-col justify-between p-5 sm:p-6">
         <div>
           <div className="flex flex-wrap items-center justify-between gap-2">
-            <Link
+            <a
               href={project.url}
               target="_blank"
               rel="noopener noreferrer"
@@ -41,10 +40,10 @@ export default function ProjectCard({ project, index }: ProjectCardProps) {
             >
               <span>{project.title}</span>
               <ArrowUpRight className="h-4 w-4 text-muted-foreground transition-colors duration-200 group-hover:text-foreground" />
-            </Link>
+            </a>
 
             {project.githubUrl && (
-              <Link
+              <a
                 href={project.githubUrl}
                 target="_blank"
                 rel="noopener noreferrer"
@@ -53,7 +52,7 @@ export default function ProjectCard({ project, index }: ProjectCardProps) {
               >
                 <GithubIcon size={14} className="h-3.5 w-3.5" />
                 <span>Repo</span>
-              </Link>
+              </a>
             )}
           </div>
 
