@@ -320,9 +320,16 @@ main a.bg-primary:hover {
   [data-sky-loading] .sky :is(.moon, .world-name, .planet, .satellite, .ring-dust) {
     animation-play-state: paused;
   }
+  [data-sky-loading="inside"] .sky .planet {
+    /* Sample the existing path where the filtered rings fit on screen.
+       The animation is paused, so resetting the delay restores frame zero. */
+    animation-delay: -500ms;
+  }
   [data-sky-loading] .sky :is(.world-name, .planet, .satellite) {
-    /* Below one alpha step, but still rasterized for the first moving frame. */
-    opacity: 0.001 !important;
+    /* One alpha step keeps the first paint from being discarded as transparent. */
+    opacity: 0.004 !important;
+  }
+  .sky :is(.world-name, .planet, .satellite) {
     will-change: transform, opacity;
   }
   .ring-track {
@@ -408,8 +415,7 @@ html:not([data-warp]) .sky:hover .planet {
   }
   /* Prepare the departure layers once the entrance is complete. Keep them
      while the planet worker is paused during the route transition. */
-  .home:has(.sky:not([data-offscreen]) .planet-surface.ready),
-  .planet:has(.planet-surface.ready) {
+  .home:has(.sky:not([data-offscreen]) .planet-surface.ready) {
     will-change: opacity, transform;
   }
   /* The button changes from absolute to fixed when the route swaps.
