@@ -139,7 +139,7 @@ export default function StarField() {
         ratio: Math.min(1.5, devicePixelRatio),
         dark: root.classList.contains("dark"),
         drifting: motionEnabled(),
-        hidden: document.hidden,
+        hidden: document.hidden || root.hasAttribute("data-horizon"),
         lens: lens.current && { ...lens.current, y: lens.current.y - scrollY },
         meteor,
         ramp,
@@ -291,7 +291,7 @@ export default function StarField() {
     });
     observer.observe(root, {
       attributes: true,
-      attributeFilter: ["class", "data-drift-paused"],
+      attributeFilter: ["class", "data-drift-paused", "data-horizon"],
     });
 
     arrive.current = arriveAtPage;

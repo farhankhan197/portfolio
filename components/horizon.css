@@ -1,0 +1,130 @@
+.horizon {
+  height: 100%;
+  background: #000;
+  color: #fafafa;
+  user-select: none;
+  -webkit-touch-callout: none;
+  --edge: clamp(18px, 3vw, 56px);
+}
+.horizon-view, .horizon-view canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.horizon-view {
+  touch-action: none;
+  cursor: grab;
+  overflow: hidden;
+}
+.horizon-view:active { cursor: grabbing; }
+.horizon-view canvas { pointer-events: none; }
+.horizon-view .still-disk {
+  position: absolute;
+  width: min(169vw, 150dvh);
+  max-width: none;
+  height: auto;
+  inset: 50% auto auto 50%;
+  translate: -50% -50%;
+  pointer-events: none;
+  mask-image: radial-gradient(ellipse, black 57%, transparent 71%);
+}
+.horizon-top, .horizon-controls {
+  position: absolute;
+  left: 0;
+  right: 0;
+  display: flex;
+  align-items: center;
+  padding-inline: var(--edge);
+  font-size: 13px;
+  text-shadow: 0 1px 6px black;
+  pointer-events: none;
+}
+.horizon-top {
+  top: 0;
+  gap: 10px;
+  padding-top: max(env(safe-area-inset-top), var(--edge));
+  padding-bottom: 7vh;
+  background: linear-gradient(black, transparent);
+}
+.horizon-top span { color: #bbb; margin-right: auto; }
+.horizon button {
+  pointer-events: auto;
+  color: inherit;
+  font: inherit;
+}
+.horizon button:focus-visible {
+  outline: 2px solid #ddd !important;
+  outline-offset: 3px;
+}
+.horizon-top button {
+  border: 1px solid #ffffff40;
+  border-radius: 50%;
+  background: #070707;
+}
+.horizon button:hover { background: #242424; }
+.horizon-controls {
+  bottom: 0;
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  padding-bottom: max(env(safe-area-inset-bottom), var(--edge));
+  padding-top: 8vh;
+  background: linear-gradient(transparent, black);
+}
+.horizon-controls button:first-child {
+  justify-self: start;
+  padding-inline: 10px;
+  margin-left: -10px;
+}
+.horizon .horizon-cross {
+  isolation: isolate;
+  overflow: hidden;
+  position: relative;
+  min-height: 48px;
+  border-radius: 32px;
+  border: 1px solid #ffffff57;
+  padding: 0 23px;
+  background: #080808;
+}
+.horizon-cross span {
+  position: absolute;
+  inset: 0;
+  background: #ffffff42;
+  z-index: -1;
+  transform-origin: left;
+  transform: scaleX(0);
+}
+.horizon-hint {
+  display: flex;
+  align-items: center;
+  justify-self: end;
+  gap: 10px;
+  color: #c0c0c0;
+  font-size: 12px;
+}
+@media (max-width: 790px) {
+  .horizon-top { gap: 6px; font-size: 12px; }
+  .horizon-top strong { display: none; }
+  .horizon-controls {
+    grid-template-columns: 1fr;
+    justify-items: center;
+    gap: 8px;
+  }
+  .horizon-controls button:first-child {
+    grid-row: 3;
+    justify-self: center;
+    margin: 0;
+  }
+  .horizon-hint { grid-row: 1; justify-self: center; margin-bottom: 6px; }
+}
+@media (max-height: 560px) {
+  .horizon-top { padding-block: 10px 20px; }
+  .horizon-controls {
+    display: flex;
+    justify-content: space-between;
+    padding-block: 20px 10px;
+    font-size: 12px;
+  }
+  .horizon-hint { display: none; }
+  .horizon .horizon-cross { min-height: 42px; padding-inline: 10px; }
+}

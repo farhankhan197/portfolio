@@ -1,8 +1,11 @@
 import { useEffect, useRef, useState } from "react";
+import dynamic from "next/dynamic";
 import { ArrowRight, CornerDownLeft, Terminal, X } from "lucide-react";
 import { useTheme } from "next-themes";
 import { socialLinks } from "@/lib/data";
 import { startEngine } from "./engineAudio";
+
+const EventHorizon = dynamic(() => import("./EventHorizon"), { ssr: false });
 
 const commands = [
   ["about", "Who am I?"],
@@ -29,8 +32,7 @@ export default function Observatory({ warping, request }: { warping: boolean; re
   const [sound, setSound] = useState(false);
   const [message, setMessage] = useState("");
   const [horizon, setHorizon] = useState(false);
-  const art = useRef<HTMLCanvasElement>(null);
-
+  const [crossing, setCrossing] = useState(false);
 
   const { resolvedTheme, setTheme } = useTheme();
   const [query, setQuery] = useState("");
@@ -57,7 +59,7 @@ export default function Observatory({ warping, request }: { warping: boolean; re
   useEffect(() => {
     if (!sound) return;
     function mix() {
-      engine.current?.update(warping, document.hidden ||
+      engine.current?.update(warping || crossing, document.hidden ||
         document.documentElement.hasAttribute("data-drift-paused"));
     }
     mix();
@@ -68,15 +70,13 @@ export default function Observatory({ warping, request }: { warping: boolean; re
       observer.disconnect();
       document.removeEventListener("visibilitychange", mix);
     };
-  }, [sound, warping]);
+  }, [sound, warping, crossing]);
 
   useEffect(() => {
     if (!horizon) return;
-    let cancelled = false;
-    import("./horizon").then(({ drawHorizon }) => {
-      if (art.current && !cancelled) drawHorizon(art.current);
-    });
-    return () => { cancelled = true; };
+    const root = document.documentElement;
+    root.setAttribute("data-horizon", "");
+    return () => root.removeAttribute("data-horizon");
   }, [horizon]);
 
   function run(value: string) {
@@ -158,29 +158,29 @@ export default function Observatory({ warping, request }: { warping: boolean; re
 
 
   return (
-    <dialog ref={dialog} className="console" aria-label="Starfield terminal"
+    <dialog ref={dialog} className={horizon ? "console observing" : "console"}
+      aria-label={horizon ? "Starfield event horizon" : "Starfield terminal"}
       onClick={e => { if (e.target === e.currentTarget) e.currentTarget.close(); }}
       onClose={() => {
         setHorizon(false);
+        setCrossing(false);
         edit("");
         setHelp(false);
       }}>
-      <div>
-        <header>
-          <Terminal size={16} /> Starfield
-          <span>/ {horizon ? "event horizon" : "terminal"}</span>
-          <button aria-label="Close terminal" onClick={() => dialog.current?.close()}><X size={18} /></button>
-        </header>
-        {horizon ? (
-          <div className="horizon">
-            <canvas ref={art} width="1200" height="760" role="img"
-              aria-label="A black hole bending a luminous disk of dust around its shadow" />
-            <button onClick={() => { setHorizon(false); requestAnimationFrame(() => input.current?.focus()); }}>
-              ← Return to terminal
-            </button>
-          </div>
-        ) : (
-          <>
+      {horizon ? (
+        <EventHorizon onCrossing={setCrossing} close={() => dialog.current?.close()}
+          back={() => {
+            setHorizon(false);
+            setCrossing(false);
+            requestAnimationFrame(() => input.current?.focus());
+          }} />
+      ) : (
+          <div>
+            <header>
+              <Terminal size={16} /> Starfield
+              <span>/ terminal</span>
+              <button aria-label="Close terminal" onClick={() => dialog.current?.close()}><X size={18} /></button>
+            </header>
             <form onSubmit={e => { e.preventDefault(); run(selected ?? query); }}>
               <label htmlFor="shell">farhan@starfield:~$</label>
               <input id="shell" ref={input} role="combobox" aria-label="Command"
@@ -212,9 +212,8 @@ export default function Observatory({ warping, request }: { warping: boolean; re
               ))}
             </div>
             <div className="keyguide"><span>↑ ↓ Select</span><span>Tab Complete</span><span>↵ Run</span><span>Esc Close</span></div>
-          </>
-        )}
-      </div>
+          </div>
+      )}
     </dialog>
   );
 }
