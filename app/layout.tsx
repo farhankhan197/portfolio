@@ -178,6 +178,23 @@ export default function RootLayout({
     >
       <head />
       <body className="font-sans antialiased">
+        {/* CSS animation clocks can start while the GPU is still preparing
+            the first frame. Start the entrance on presentation, even when
+            hydration hasn't finished. Other navigations run immediately. */}
+        <script
+          dangerouslySetInnerHTML={{ __html: `
+            if (location.pathname === "/" && window.PerformanceObserver?.supportedEntryTypes?.includes("paint")) {
+              const root = document.documentElement;
+              const observer = new PerformanceObserver(list => {
+                if (!list.getEntriesByName("first-contentful-paint").length) return;
+                observer.disconnect();
+                root.removeAttribute("data-sky-loading");
+              });
+              observer.observe({type:"paint", buffered:true});
+              root.setAttribute("data-sky-loading", "");
+            }
+          ` }}
+        />
         <script
           type="application/ld+json"
           dangerouslySetInnerHTML={{

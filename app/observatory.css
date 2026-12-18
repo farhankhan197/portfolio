@@ -272,8 +272,15 @@ main a.bg-primary:hover {
   transform: scale(1.05);
   pointer-events: none;
 }
-.planet {
+.planet-light {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  /* Keep the lighting stable while the artwork scales underneath it. */
   filter: var(--planet-filter);
+  will-change: transform;
+}
+.planet {
   background: url("./orbit.webp") center/contain no-repeat;
   pointer-events: none;
   transition: transform 0.7s cubic-bezier(0.2, 0.7, 0.2, 1);
@@ -293,7 +300,10 @@ main a.bg-primary:hover {
   opacity: 1;
 }
 .ring-dust {
-  position: relative;
+  position: absolute;
+  inset: 0;
+}
+.ring-dust > svg {
   width: 100%;
   height: 100%;
 }
@@ -307,14 +317,20 @@ main a.bg-primary:hover {
 }
 /* Independent transforms keep warp and hover responsive during arrival. */
 @media (prefers-reduced-motion: no-preference) {
+  [data-sky-loading] .sky :is(.moon, .world-name, .planet, .satellite, .ring-dust) {
+    animation-play-state: paused;
+  }
+  [data-sky-loading] .sky :is(.world-name, .planet, .satellite) {
+    /* Below one alpha step, but still rasterized for the first moving frame. */
+    opacity: 0.001 !important;
+    will-change: transform, opacity;
+  }
   .ring-track {
     transform-origin: 0 0;
     animation: orbit-dust linear 1.35s infinite;
   }
   .ring-dust {
-    /* Composite the rotating tracks together for the fade into warp. */
-    contain: paint;
-    isolation: isolate;
+    /* Fade a single HTML layer without repainting the clipped SVG tracks. */
     will-change: opacity;
     animation: identify 450ms ease-out 1.25s backwards;
   }
@@ -661,11 +677,18 @@ html:not([data-warp]) .sky:hover .planet {
     animation: identify 450ms ease-out 650ms backwards;
   }
   html:not([data-drift-paused]) .wordmark {
-    /* Until the first sweep this entire stretch is a solid color. */
-    color: var(--muted-foreground);
-    background-size: 300% 100%;
+    /* The two rows contain the light and dark 105deg gradients. */
+    color: transparent;
+    background-color: var(--muted-foreground);
+    background-image: url("./signal.webp");
+    background-position: 100% 0;
+    background-size: 300% 200%;
     background-clip: text;
+    will-change: transform;
     animation: signal-wave 4s ease-in-out 1.4s infinite;
+  }
+  html.dark:not([data-drift-paused]) .wordmark {
+    background-position-y: 100%;
   }
   html[data-travel]:not([data-drift-paused]) .wordmark {
     animation-play-state: paused;
@@ -675,18 +698,8 @@ html:not([data-warp]) .sky:hover .planet {
   from { opacity: 0; }
 }
 @keyframes signal-wave {
-  0%, 100% {
-    transform: translateZ(0);
-    color: transparent;
-    background-image: linear-gradient(
-      105deg,
-      var(--muted-foreground) 38%,
-      var(--foreground) 48% 52%,
-      var(--muted-foreground) 62%
-    );
-  }
-  0% { background-position: 100% 0; }
-  70%, 100% { background-position: 0 0; }
+  0% { background-position-x: 100%; }
+  70%, 100% { background-position-x: 0%; }
 }
 @media (forced-colors: active) {
   html:not([data-drift-paused]) .wordmark {
@@ -695,7 +708,15 @@ html:not([data-warp]) .sky:hover .planet {
     background: none;
   }
 }
+/* Interpolate the fill with the border as the pill resizes. This avoids
+   creating a separate background-color animation on the first flight. */
+@property --warp-fill {
+  syntax: "<color>";
+  inherits: false;
+  initial-value: transparent;
+}
 .warp {
+  --warp-fill: var(--background);
   position: fixed;
   contain: layout;
   bottom: 12px;
@@ -705,11 +726,11 @@ html:not([data-warp]) .sky:hover .planet {
   gap: 9px;
   color: var(--muted-foreground);
   padding: 11px 16px;
-  background: var(--background);
+  background: var(--warp-fill);
   border: 1px solid var(--border);
   border-radius: 25px;
   user-select: none;
-  transition: background-color 280ms, border-color 280ms, color 280ms;
+  transition: --warp-fill 280ms, border-color 280ms, color 280ms;
 }
 .warp-label {
   position: relative;
@@ -735,7 +756,7 @@ html:not([data-warp]) .sky:hover .planet {
 }
 .warp[data-active="true"] {
   color: var(--foreground);
-  background: var(--muted);
+  --warp-fill: var(--muted);
   border-color: var(--muted-foreground);
 }
 .warp[data-active="true"] .warp-label {

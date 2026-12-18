@@ -36,7 +36,9 @@ export default function HomeView(): JSX.Element {
         {/* Hero Section */}
         <section className="hero">
           <div className="sky">
-            <Planet />
+            <div className="planet-light">
+              <Planet />
+            </div>
             <span className="world-name">Callisto</span>
             {[
               { moon: "Europa", page: "About", href: "/about" },
