@@ -199,6 +199,7 @@ main h1 {
   margin-bottom: 20px;
 }
 .hero h1 {
+  white-space: nowrap;
   font-size: min(6.95vw, 92px);
   font-weight: 900;
   margin: 24px 0 16px;
@@ -266,7 +267,8 @@ main a.bg-primary:hover {
   inset: 0;
 }
 .sky::before {
-  background: radial-gradient(ellipse closest-side, #8888882b, transparent 98%);
+  /* Same #8888882b to transparent ellipse, baked once at 98% radius. */
+  background: url("./halo.webp") center / 100% 100% no-repeat;
   transform: scale(1.05);
   pointer-events: none;
 }
@@ -569,13 +571,32 @@ html:not([data-warp]) .sky:hover .planet {
   color: var(--foreground);
   letter-spacing: 0.3em;
 }
+.moon-texture {
+  display: none;
+  width: 320px;
+  height: 320px;
+  pointer-events: none;
+  will-change: transform;
+}
+/* Wait for the entrance to finish before preparing the travel layers.
+   High-DPI devices keep the small background to avoid three large buffers. */
+@supports (transform: scale(calc(1px / 1px))) {
+  @media (prefers-reduced-motion: no-preference) and (max-resolution: 1.5dppx) {
+    .sky:has(.planet-surface.ready) .satellite { background: transparent; }
+    .sky:has(.planet-surface.ready) .moon-texture {
+      display: block;
+      position: absolute;
+      inset: 50% auto auto 50%;
+      transform: translate(-50%, -50%) scale(calc(var(--diameter) / 320px));
+    }
+  }
+}
 .moon-flight {
+  display: block;
   position: fixed;
   top: 0;
   left: 0;
   z-index: 35;
-  pointer-events: none;
-  will-change: transform;
 }
 .destination {
   position: absolute;
@@ -640,16 +661,10 @@ html:not([data-warp]) .sky:hover .planet {
     animation: identify 450ms ease-out 650ms backwards;
   }
   html:not([data-drift-paused]) .wordmark {
-    /* Repaint only the lettering during the sweep, not the full fixed header. */
-    will-change: transform;
-    background: linear-gradient(
-      105deg,
-      var(--muted-foreground) 38%,
-      var(--foreground) 48% 52%,
-      var(--muted-foreground) 62%
-    ) 100% 0 / 300% 100%;
+    /* Until the first sweep this entire stretch is a solid color. */
+    color: var(--muted-foreground);
+    background-size: 300% 100%;
     background-clip: text;
-    color: transparent;
     animation: signal-wave 4s ease-in-out 1.4s infinite;
   }
   html[data-travel]:not([data-drift-paused]) .wordmark {
@@ -660,11 +675,22 @@ html:not([data-warp]) .sky:hover .planet {
   from { opacity: 0; }
 }
 @keyframes signal-wave {
+  0%, 100% {
+    transform: translateZ(0);
+    color: transparent;
+    background-image: linear-gradient(
+      105deg,
+      var(--muted-foreground) 38%,
+      var(--foreground) 48% 52%,
+      var(--muted-foreground) 62%
+    );
+  }
   0% { background-position: 100% 0; }
   70%, 100% { background-position: 0 0; }
 }
 @media (forced-colors: active) {
   html:not([data-drift-paused]) .wordmark {
+    animation: none;
     color: LinkText;
     background: none;
   }

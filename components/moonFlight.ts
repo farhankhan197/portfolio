@@ -2,19 +2,20 @@
 // changes, so the browser can zoom the texture without relaying out the page.
 export function launchMoon(source: HTMLElement, duration: number, onEnd: () => void) {
   const width = innerWidth;
-  const body = document.createElement("div");
-  body.className = "moon-flight";
-  body.dataset.world = source.dataset.world;
-  body.setAttribute("aria-hidden", "true");
+  const height = innerHeight;
   const start = source.getBoundingClientRect();
-  document.body.append(body);
+  const texture = source.querySelector<HTMLElement>(".moon-texture");
+  if (!texture) return;
+  const body = texture;
   const size = 320;
-  body.style.width = body.style.height = `${size}px`;
   const centered = (x: number, y: number, diameter: number) =>
     `translate3d(${x - size / 2}px,${y - size / 2}px,0) scale(${diameter / size})`;
   const at = (r: DOMRect) => centered(r.x + r.width / 2, r.y + r.height / 2, r.width);
-  const approach = centered(innerWidth / 2, innerHeight * 0.48,
-    Math.min(innerWidth * 0.7, innerHeight * 0.54, 420));
+  const approach = centered(width / 2, height * 0.48,
+    Math.min(width * 0.7, height * 0.54, 420));
+  // Move the existing texture out of the fading page after all layout reads.
+  body.classList.add("moon-flight");
+  document.body.append(body);
   source.style.visibility = "hidden";
   let target: HTMLElement | null = null;
   let landingScroll = 0;
@@ -28,6 +29,8 @@ export function launchMoon(source: HTMLElement, duration: number, onEnd: () => v
     if (!body.isConnected) return;
     motion.cancel();
     body.remove();
+    body.classList.remove("moon-flight");
+    if (source.isConnected) source.append(body);
     source.style.visibility = "";
     if (target) target.style.visibility = "";
     window.removeEventListener("resize", resize);

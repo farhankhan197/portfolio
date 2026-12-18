@@ -1,6 +1,7 @@
 "use client";
 import { JSX, useLayoutEffect, useRef } from "react";
 import Planet from "@/components/Planet";
+import AfterWarp from "@/components/AfterWarp";
 import Footer from "@/components/Footer";
 import ProjectCard from "@/components/ProjectCard";
 import { projects } from "@/lib/data";
@@ -46,9 +47,14 @@ export default function ProjectsView(): JSX.Element {
         </div>
 
         <div className="grid grid-cols-1 gap-6">
-          {projects.map((project, index) => (
+          {projects.slice(0, 3).map((project, index) => (
             <ProjectCard key={project.title} project={project} index={index} />
           ))}
+          <AfterWarp>
+            {projects.slice(3).map((project, index) => (
+              <ProjectCard key={project.title} project={project} index={index + 3} />
+            ))}
+          </AfterWarp>
         </div>
       </main>
 

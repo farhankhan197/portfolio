@@ -70,13 +70,17 @@ export default function StarField() {
     const warpButton = button.current;
     function measure() {
       const rect = globe!.getBoundingClientRect();
-      if (home) warpButton?.style.setProperty("--warp-y", rect.bottom + scrollY + "px");
-      lens.current = {
-        x: rect.left + rect.width / 2,
-        y: rect.top + scrollY + rect.height / 2,
-        radius: rect.width * (home ? 0.23125 : 0.5),
-      };
+      const top = rect.top + scrollY;
+      const x = rect.left + rect.width / 2;
+      const y = top + rect.height / 2;
+      const radius = rect.width * (home ? 0.23125 : 0.5);
+      // Cards further down the page can resize the body during the flight.
+      // Only update the worker when the lens itself has actually moved.
+      const prev = lens.current;
+      if (prev && prev.x === x && prev.y === y && prev.radius === radius) return;
+      lens.current = { x, y, radius };
       updateSky.current?.();
+      if (home) warpButton?.style.setProperty("--warp-y", top + rect.height + "px");
     }
     const layout = new ResizeObserver(measure);
     layout.observe(globe);
@@ -174,9 +178,9 @@ export default function StarField() {
     function accelerate(duration: number) {
       ramp = duration;
       held = true;
+      sync();
       setActive(true);
       root.dataset.warp = "";
-      sync();
     }
     function release() {
       clearTimeout(timer);
@@ -237,8 +241,8 @@ export default function StarField() {
       }
       destination = link.pathname;
       pointerNavigation = event.detail > 0;
-      root.dataset.travel = "";
       accelerate(travelMs);
+      root.dataset.travel = "";
       navigation.current.prefetch(destination);
       departureTimer = window.setTimeout(depart, travelMs);
     }

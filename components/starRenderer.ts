@@ -59,16 +59,22 @@ export function createSky(canvas: HTMLCanvasElement | OffscreenCanvas) {
     ctx!.arc(tx, ty, 1.6, 0, 2 * Math.PI);
     ctx!.fill();
   }
-  const stars = Array.from({ length: 1300 }, () => ({
-    x: Math.random() - 0.5,
-    y: Math.random() - 0.5,
-    depth: Math.random(),
-    size: Math.random() ** 4,
-  }));
+  // Keep stable coordinates and brightness in one compact table. Only the
+  // depth changes in flight, so project the seed coordinates on resize.
+  const capacity = 1300;
+  const seeds = new Float64Array(capacity * 2);
+  const stars = new Float64Array(capacity * 4);
+  let count = 0;
+  for (let i = 0; i < capacity; i++) {
+    seeds[2 * i] = Math.random() - 0.5;
+    seeds[2 * i + 1] = Math.random() - 0.5;
+    stars[4 * i + 2] = Math.random();
+    stars[4 * i + 3] = 0.18 + Math.random() ** 4 * 0.68;
+  }
   // Group stars by brightness so a full warp only needs a few canvas strokes.
   // Reuse the coordinate storage throughout the flight. Clearing and refilling
   // arrays would otherwise allocate backing stores in the hottest loop.
-  const bands = Array.from({ length: 12 }, () => new Float32Array(stars.length * 2));
+  const bands = Array.from({ length: 12 }, () => new Float32Array(capacity * 2));
   const lengths = new Uint16Array(bands.length);
 
   function draw(now: number) {
@@ -96,31 +102,32 @@ export function createSky(canvas: HTMLCanvasElement | OffscreenCanvas) {
       if (speed < 0.008) speed = 0;
     }
     distance += (drifting ? dt / 54000 : 0) + (speed * dt) / 620;
+    if (distance >= 1) distance -= 1;
     ctx!.clearRect(0, 0, w, h);
     ctx!.strokeStyle = dark
       ? "#ffffff"
       : "#333333";
     ctx!.lineCap = "round";
-    const count = Math.min(stars.length, Math.ceil((w * h) / 1100));
     lengths.fill(0);
     const tail = 1 - speed * 0.25;
     const maxX = (w / 2 + 2) / tail, maxY = (h / 2 + 2) / tail;
-    const visible = lens && lens.y > -2 * lens.radius && lens.y < h + 2 * lens.radius;
-    for (let i = 0; i < count; i++) {
-      const star = stars[i];
-      const z = (star.depth + distance) % 1;
+    const visible = speed < 1 && lens && lens.radius > 0 &&
+      lens.y > -2 * lens.radius && lens.y < h + 2 * lens.radius ? lens : null;
+    const cx = visible ? visible.x - w / 2 : 0;
+    const cy = visible ? visible.y - h / 2 : 0;
+    const radius2 = visible ? visible.radius ** 2 : 0;
+    const strength = 0.16 * (1 - speed);
+    for (let i = 0; i < count * 4; i += 4) {
+      let z = stars[i + 2] + distance;
+      if (z >= 1) z -= 1;
       const scale = 0.22 + z * z * 2;
-      const x = star.x * w,
-        y = star.y * h;
-      const brightness =
-        (0.18 + star.size * 0.68) * Math.min(1, z * 6, (1 - z) * 7);
-      let px = x * scale, py = y * scale;
-      if (lens && visible) {
+      let px = stars[i] * scale, py = stars[i + 1] * scale;
+      if (visible) {
         // A soft radial deflection peaks at the limb and vanishes two radii out.
-        const dx = px + w / 2 - lens.x, dy = py + h / 2 - lens.y;
-        const r2 = (dx * dx + dy * dy) / (lens.radius * lens.radius);
-        if (r2 < 4) {
-          const bend = 0.16 * (1 - r2 / 4) ** 2 * (1 - speed);
+        const dx = px - cx, dy = py - cy;
+        const r2 = dx * dx + dy * dy;
+        if (r2 < 4 * radius2) {
+          const bend = strength * (1 - r2 / (4 * radius2)) ** 2;
           px += dx * bend;
           py += dy * bend;
         }
@@ -128,6 +135,7 @@ export function createSky(canvas: HTMLCanvasElement | OffscreenCanvas) {
       // Even the inner end of the streak is outside the viewport. Keep its
       // depth advancing normally so the same star can return on the next pass.
       if (Math.abs(px) > maxX || Math.abs(py) > maxY) continue;
+      const brightness = stars[i + 3] * Math.min(1, z * 6, (1 - z) * 7);
       const index = Math.floor(brightness * bands.length);
       const band = bands[index];
       band[lengths[index]++] = px;
@@ -174,6 +182,11 @@ export function createSky(canvas: HTMLCanvasElement | OffscreenCanvas) {
     drifting = state.drifting;
     if (w !== state.width || h !== state.height || ratio !== state.ratio) {
       ({ width: w, height: h, ratio } = state);
+      count = Math.min(capacity, Math.ceil((w * h) / 1100));
+      for (let i = 0; i < count; i++) {
+        stars[4 * i] = seeds[2 * i] * w;
+        stars[4 * i + 1] = seeds[2 * i + 1] * h;
+      }
       canvas.width = w * ratio;
       canvas.height = h * ratio;
       ctx!.setTransform(ratio, 0, 0, ratio, 0, 0);

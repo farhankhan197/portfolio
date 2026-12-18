@@ -7,6 +7,7 @@ import { preload } from "react-dom";
 import orbit from "@/app/orbit.webp";
 import { ArrowRight, GraduationCap, Mail } from "lucide-react";
 import Planet from "@/components/Planet";
+import AfterWarp from "@/components/AfterWarp";
 import Footer from "@/components/Footer";
 import SkillBadge from "@/components/SkillBadge";
 import ResumeButton from "@/components/ResumeButton";
@@ -43,7 +44,9 @@ export default function HomeView(): JSX.Element {
               { moon: "Io", page: "Skills", href: "/skills" },
             ].map(({ moon, page, href }) => (
               <Link key={moon} className="moon" href={href} aria-label={`${moon} — ${page}`}>
-                <span className="satellite" data-world={moon} />
+                <span className="satellite" data-world={moon}>
+                  <span className="moon-texture" data-world={moon} aria-hidden="true" />
+                </span>
                 <span className="world-name">
                   <span>{moon}</span>
                   <span>{page} ↗</span>
@@ -129,6 +132,19 @@ export default function HomeView(): JSX.Element {
           </div>
         </section>
 
+        <AfterWarp>
+          <HomeSections />
+        </AfterWarp>
+      </main>
+
+      <Footer />
+    </div>
+  );
+}
+
+function HomeSections() {
+  return (
+    <>
         <Suspense fallback={null}>
           {/* Work Experience */}
           <section>
@@ -225,9 +241,6 @@ export default function HomeView(): JSX.Element {
             </div>
           </section>
         </Suspense>
-      </main>
-
-      <Footer />
-    </div>
+    </>
   );
 }
