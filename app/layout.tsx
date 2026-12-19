@@ -3,6 +3,7 @@ import { GeistSans } from "geist/font/sans";
 import "./globals.css";
 import "./observatory.css";
 import "./details.css";
+import "@/components/views/skills.css";
 import { ThemeProvider } from "@/components/theme-provider";
 import StarfieldBackground from "@/components/StarField";
 import Navbar from "@/components/Navbar";

@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { startTransition, useEffect, useRef, useState } from "react";
 import { usePathname, useRouter } from "next/navigation";
 import { navItems } from "@/lib/data";
 import { ChevronsRight } from "lucide-react";
@@ -18,6 +18,25 @@ export default function StarField() {
   const button = useRef<HTMLButtonElement>(null);
   const [active, setActive] = useState(false);
   const [terminal, setTerminal] = useState(0);
+  const [prepared, setPrepared] = useState(false);
+  useEffect(() => {
+    if (terminal || prepared) return;
+    // Prepare the closed dialog after the entrance, off the critical path.
+    // Focus and pointer intent can bring the same work forward.
+    const prepare = () => startTransition(() => setPrepared(true));
+    let idle = 0;
+    const timer = window.setTimeout(() => {
+      if (window.requestIdleCallback) idle = window.requestIdleCallback(prepare, { timeout: 1200 });
+      else prepare();
+    }, 1400);
+    window.addEventListener("prepare-terminal", prepare);
+    return () => {
+      clearTimeout(timer);
+      if (idle) window.cancelIdleCallback(idle);
+      window.removeEventListener("prepare-terminal", prepare);
+    };
+  }, [terminal, prepared]);
+
   useEffect(() => {
     function open() {
       const existing = document.querySelector<HTMLDialogElement>("dialog.console[open]");
@@ -69,45 +88,69 @@ export default function StarField() {
   }, [router]);
 
   useEffect(() => {
-    arrive.current?.();
-    const globe = document.querySelector(".sky, .destination");
-    if (!globe) return;
-    const home = globe.classList.contains("sky");
-    const warpButton = button.current;
-    function measure() {
-      const rect = globe!.getBoundingClientRect();
-      const top = rect.top + scrollY;
-      const x = rect.left + rect.width / 2;
-      const y = top + rect.height / 2;
-      const radius = rect.width * (home ? 0.23125 : 0.5);
-      // Cards further down the page can resize the body during the flight.
-      // Only update the worker when the lens itself has actually moved.
-      const prev = lens.current;
-      if (prev && prev.x === x && prev.y === y && prev.radius === radius) return;
-      lens.current = { x, y, radius };
-      updateSky.current?.();
-      if (home) warpButton?.style.setProperty("--warp-y", top + rect.height + "px");
+    // The App Router can commit its loading boundary before the globe.
+    // Attach the lens and hand off the flight in the same real page commit.
+    const selector = pathname === "/" ? ".sky" :
+      ["/skills", "/about", "/projects"].includes(pathname) ? ".destination" : null;
+    if (!selector) {
+      arrive.current?.();
+      return;
     }
-    const layout = new ResizeObserver(measure);
-    layout.observe(globe);
-    layout.observe(document.body);
-    window.addEventListener("scroll", scrollLens, { passive: true });
-    let outside = false;
-    function scrollLens() {
-      const globe = lens.current;
-      if (!globe) return;
-      const y = globe.y - scrollY;
-      const offscreen = y < -2 * globe.radius || y > innerHeight + 2 * globe.radius;
-      if (!offscreen || !outside) updateSky.current?.();
-      outside = offscreen;
-    }
+    const globe = document.querySelector(selector);
+    if (globe) return connect(globe);
+
+    let detach: (() => void) | undefined;
+    const pending = new MutationObserver(() => {
+      const target = document.querySelector(selector);
+      if (!target) return;
+      pending.disconnect();
+      detach = connect(target);
+    });
+    pending.observe(document.body, { childList: true, subtree: true });
     return () => {
-      layout.disconnect();
-      window.removeEventListener("scroll", scrollLens);
-      lens.current = null;
-      warpButton?.style.removeProperty("--warp-y");
-      updateSky.current?.();
+      pending.disconnect();
+      detach?.();
     };
+
+    function connect(globe: Element) {
+      arrive.current?.();
+      const home = globe.classList.contains("sky");
+      const warpButton = button.current;
+      function measure() {
+        const rect = globe.getBoundingClientRect();
+        const top = rect.top + scrollY;
+        const x = rect.left + rect.width / 2;
+        const y = top + rect.height / 2;
+        const radius = rect.width * (home ? 0.23125 : 0.5);
+        // Cards further down the page can resize the body during the flight.
+        // Only update the worker when the lens itself has actually moved.
+        const prev = lens.current;
+        if (prev && prev.x === x && prev.y === y && prev.radius === radius) return;
+        lens.current = { x, y, radius };
+        updateSky.current?.();
+        if (home) warpButton?.style.setProperty("--warp-y", top + rect.height + "px");
+      }
+      const layout = new ResizeObserver(measure);
+      layout.observe(globe);
+      layout.observe(document.body);
+      window.addEventListener("scroll", scrollLens, { passive: true });
+      let outside = false;
+      function scrollLens() {
+        const globe = lens.current;
+        if (!globe) return;
+        const y = globe.y - scrollY;
+        const offscreen = y < -2 * globe.radius || y > innerHeight + 2 * globe.radius;
+        if (!offscreen || !outside) updateSky.current?.();
+        outside = offscreen;
+      }
+      return () => {
+        layout.disconnect();
+        window.removeEventListener("scroll", scrollLens);
+        lens.current = null;
+        warpButton?.style.removeProperty("--warp-y");
+        updateSky.current?.();
+      };
+    }
   }, [pathname]);
 
   useEffect(() => {
@@ -351,7 +394,7 @@ export default function StarField() {
         <path d="M34 12h12v16H34zM31 4q9 14 18 0Z" fill="var(--background)"/>
         <circle cx="40" cy="2" r="1.5" fill="currentColor"/>
       </svg>
-      {terminal > 0 && <Observatory warping={active} request={terminal} />}
+      {(prepared || terminal > 0) && <Observatory warping={active} request={terminal} />}
       <button className="warp" ref={button} data-active={active}>
         <ChevronsRight size={18} />
         <span className="warp-label">

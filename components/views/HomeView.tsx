@@ -45,7 +45,7 @@ export default function HomeView(): JSX.Element {
               { moon: "Ganymede", page: "Projects", href: "/projects" },
               { moon: "Io", page: "Skills", href: "/skills" },
             ].map(({ moon, page, href }) => (
-              <Link key={moon} className="moon" href={href} aria-label={`${moon} — ${page}`}>
+              <Link prefetch={false} key={moon} className="moon" href={href} aria-label={`${moon} — ${page}`}>
                 <span className="satellite" data-world={moon}>
                   <span className="moon-texture" data-world={moon} aria-hidden="true" />
                 </span>
@@ -69,7 +69,7 @@ export default function HomeView(): JSX.Element {
               <span className="font-mono text-xs text-muted-foreground">
                 Delhi, India
               </span>
-              <Link href="/contact" className="availability">
+              <Link prefetch={false} href="/contact" className="availability">
                 <span className="relative flex h-2 w-2">
                   <span className="relative inline-flex rounded-full h-2 w-2 bg-emerald-500" />
                 </span>
@@ -92,6 +92,7 @@ export default function HomeView(): JSX.Element {
             <div className="actions">
               <ResumeButton />
               <Link
+                prefetch={false}
                 href="/projects"
                 className="inline-flex items-center gap-2 px-4 py-2 rounded-lg border border-border bg-background/60 hover:bg-accent text-sm font-medium transition-colors"
               >
@@ -99,6 +100,7 @@ export default function HomeView(): JSX.Element {
                 <ArrowRight className="h-4 w-4" />
               </Link>
               <Link
+                prefetch={false}
                 href="/contact"
                 className="inline-flex items-center gap-2 px-4 py-2 rounded-lg border border-border bg-background/60 hover:bg-accent text-sm font-medium transition-colors"
               >
@@ -178,6 +180,7 @@ function HomeSections() {
                 Featured Projects
               </h2>
               <Link
+                prefetch={false}
                 href="/projects"
                 className="inline-flex items-center gap-1 text-sm font-medium text-muted-foreground hover:text-foreground transition-colors"
               >
@@ -204,6 +207,7 @@ function HomeSections() {
               <div className="flex items-baseline justify-between mb-4">
                 <h2 className="text-xl font-bold tracking-tight">Core Stack</h2>
                 <Link
+                  prefetch={false}
                   href="/skills"
                   className="inline-flex items-center gap-1 text-xs font-medium text-muted-foreground hover:text-foreground transition-colors"
                 >

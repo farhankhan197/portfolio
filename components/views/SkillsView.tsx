@@ -2,7 +2,6 @@
 import { JSX, useState } from "react";
 import Planet from "@/components/Planet";
 import Footer from "@/components/Footer";
-import "./skills.css";
 import { skillCategories, workExperience, projects } from "@/lib/data";
 
 const evidence = [

@@ -14,6 +14,7 @@ export default function Footer() {
         >
           {footerLinks.map((item) => (
             <Link
+              prefetch={false}
               key={item.path}
               href={item.path}
               className="hover:text-foreground transition-colors"

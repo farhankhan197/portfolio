@@ -62,6 +62,7 @@ export default function Observatory({ warping, request }: { warping: boolean; re
     setMessage("");
   }
   useLayoutEffect(() => {
+    if (!request) return;
     const hash = location.hash;
     setHorizon(hash === "#blackhole");
     setMap(hash === "#map");
@@ -70,7 +71,8 @@ export default function Observatory({ warping, request }: { warping: boolean; re
   }, [request]);
   useEffect(() => () => engine.current?.close(), []);
   useEffect(() => {
-    dialog.current?.querySelector("[aria-selected=true]")?.scrollIntoView({block: "nearest"});
+    if (!dialog.current?.open) return;
+    dialog.current.querySelector("[aria-selected=true]")?.scrollIntoView({block: "nearest"});
   }, [index, query, help]);
 
   useEffect(() => {

@@ -1,3 +1,5 @@
+/* A flight covers the loading boundary until its destination mounts. */
+[data-travel] .loading-row { visibility: hidden; }
 @media (prefers-reduced-motion: no-preference) {
   .loading-row { animation: identify 300ms ease-out backwards; }
   .error-panel { animation: panel-entry 300ms ease-out backwards; }

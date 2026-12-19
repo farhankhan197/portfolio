@@ -7,6 +7,10 @@ import { Menu, Pause, Play, Terminal, X } from "lucide-react";
 import { ModeToggle } from "@/components/ModeToggle";
 import { navItems } from "@/lib/data";
 
+function prepareTerminal() {
+  window.dispatchEvent(new Event("prepare-terminal"));
+}
+
 const pages = [{ name: "Home", path: "/" }, ...navItems];
 
 export default function Navbar() {
@@ -43,7 +47,7 @@ export default function Navbar() {
       }}
     >
       <div>
-        <Link href="/" className="brand" onClick={() => setOpen(false)}>
+        <Link prefetch={false} href="/" className="brand" onClick={() => setOpen(false)}>
           <svg viewBox="0 0 40 40" width="36" aria-hidden="true">
             <path
               fill="currentColor"
@@ -65,6 +69,8 @@ export default function Navbar() {
         <div className="switches">
           <button
             aria-label="Open terminal"
+            onPointerEnter={prepareTerminal}
+            onFocus={prepareTerminal}
             aria-haspopup="dialog"
             aria-keyshortcuts="Control+k Meta+k"
             title="Terminal (Ctrl / ⌘ K)"
@@ -100,6 +106,7 @@ export default function Navbar() {
         <nav id="pages" data-open={open}>
           {pages.map((item) => (
             <Link
+              prefetch={false}
               key={item.path}
               href={item.path}
               onClick={() => setOpen(false)}
