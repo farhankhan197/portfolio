@@ -6,10 +6,11 @@ import "./horizon.css";
 type Props = {
   close: () => void;
   back: () => void;
+  fromMap: boolean;
   onCrossing: (active: boolean) => void;
 };
 
-export default function EventHorizon({ close, back, onCrossing }: Props) {
+export default function EventHorizon({ close, back, onCrossing, fromMap }: Props) {
   const stage = useRef<HTMLDivElement>(null);
   const charge = useRef<HTMLSpanElement>(null);
   const cross = useRef<HTMLButtonElement>(null);
@@ -90,7 +91,7 @@ export default function EventHorizon({ close, back, onCrossing }: Props) {
         <button aria-label="Close terminal" onClick={close}><X size={19} /></button>
       </div>
       <div className="horizon-controls">
-        <button onClick={back}><ArrowLeft size={16} />Return to terminal</button>
+        <button onClick={back}><ArrowLeft size={16} />{fromMap ? "Return to map" : "Return to terminal"}</button>
         <button className="horizon-cross" ref={cross}
           onClick={() => scene.current?.cross()}>
           <span ref={charge} aria-hidden="true" />

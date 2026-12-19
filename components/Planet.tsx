@@ -1,5 +1,6 @@
 "use client";
 
+import { openMap } from "@/lib/orbits";
 import { useEffect, useId, useRef, useState } from "react";
 
 // Radii are in the original 1600 × 1120 illustration's coordinate system.
@@ -127,9 +128,10 @@ export default function Planet({ moon }: { moon?: Moon }) {
 
   if (moon) {
     return (
-      <div className="destination" data-world={moon} aria-hidden="true">
-        <canvas key={fallback ? "local" : "worker"} ref={surface} className="planet-surface" />
-      </div>
+      <button className="destination" data-world={moon} aria-label={moon + " — open orbital map"}
+        aria-haspopup="dialog" title="Open orbital map" onClick={openMap}>
+        <canvas key={fallback ? "local" : "worker"} ref={surface} className="planet-surface" aria-hidden />
+      </button>
     );
   }
 

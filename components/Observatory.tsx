@@ -3,8 +3,9 @@ import dynamic from "next/dynamic";
 import { ArrowRight, CornerDownLeft, Terminal, X } from "lucide-react";
 import { useTheme } from "next-themes";
 import { socialLinks } from "@/lib/data";
+import { visit, worlds } from "@/lib/orbits";
 import OrbitMap from "./OrbitMap";
-import Shell, { directories, resolvePath, shellCommands } from "./Shell";
+import Shell, { directories, projectFor, resolvePath, shellCommands } from "./Shell";
 import "./observatory-tools.css";
 import { useRouter } from "next/navigation";
 import { startEngine } from "./engineAudio";
@@ -31,6 +32,15 @@ const extras = [
 ];
 const resume = socialLinks.find(link => link.name === "Resume")?.url;
 
+const historyKey = "starfield:history";
+function readHistory(): string[] {
+  try {
+    const entries = JSON.parse(localStorage.getItem(historyKey) || "[]");
+    if (Array.isArray(entries)) return entries.filter(line => typeof line === "string").slice(-40);
+  } catch { /* Storage can be unavailable in private browsing. */ }
+  return [];
+}
+
 export default function Observatory({ warping, request }: { warping: boolean; request: number }) {
   const dialog = useRef<HTMLDialogElement>(null);
   const input = useRef<HTMLInputElement>(null);
@@ -44,7 +54,9 @@ export default function Observatory({ warping, request }: { warping: boolean; re
   const [idle, setIdle] = useState(false);
   const [cwd, setCwd] = useState("");
   const [output, setOutput] = useState("");
-  const [lines, setLines] = useState<string[]>([]);
+  const [lines, setLines] = useState<string[]>(readHistory);
+  const recall = useRef(0);
+  const fromMap = useRef(false);
   const [crossing, setCrossing] = useState(false);
 
   const { resolvedTheme, setTheme } = useTheme();
@@ -52,10 +64,11 @@ export default function Observatory({ warping, request }: { warping: boolean; re
   const [index, setIndex] = useState(0);
   const [help, setHelp] = useState(false);
   const prefix = query.trim().toLowerCase();
-  const matches = (prefix || help ? commands.concat(extras, shellCommands(cwd)) : commands)
+  const matches = (prefix || help ? commands.concat(extras, shellCommands(cwd,prefix)) : commands)
     .filter(([name]) => name.startsWith(prefix));
   const selected = matches[index]?.[0];
   function edit(value: string) {
+    recall.current = 0;
     setOutput("");
     setQuery(value);
     setIndex(0);
@@ -63,6 +76,7 @@ export default function Observatory({ warping, request }: { warping: boolean; re
   }
   useLayoutEffect(() => {
     if (!request) return;
+    fromMap.current = false;
     const hash = location.hash;
     setHorizon(hash === "#blackhole");
     setMap(hash === "#map");
@@ -93,6 +107,7 @@ export default function Observatory({ warping, request }: { warping: boolean; re
 
   useEffect(() => {
     if (!horizon) return;
+    visit("#blackhole");
     const root = document.documentElement;
     root.setAttribute("data-horizon", "");
     return () => root.removeAttribute("data-horizon");
@@ -137,6 +152,12 @@ export default function Observatory({ warping, request }: { warping: boolean; re
     }
   }
   function back() {
+    if (fromMap.current) {
+      fromMap.current = false;
+      setCrossing(false);
+      run("map");
+      return;
+    }
     clearDiscovery();
     setMap(false);
     setHorizon(false);
@@ -145,17 +166,46 @@ export default function Observatory({ warping, request }: { warping: boolean; re
   }
 
   function run(value: string) {
-    const cmd = value.trim().toLowerCase();
+    let cmd = value.trim().toLowerCase().replace(/\s+/g," ");
     edit("");
     setHelp(false);
     if (!cmd) return;
-    setLines(previous => [...previous.slice(-39), cmd]);
+    if (cmd === "history -c") {
+      setLines([]);
+      try { localStorage.removeItem(historyKey); } catch {}
+      setMessage("History cleared.");
+      return;
+    }
+    // Keep unknown commands out of the on-device history.
+    const known = commands.concat(extras, shellCommands(cwd,cmd)).some(([name]) => name === cmd);
+    if (cmd.length <= 256 && (known || /^(grep|find|ls|cat|cd) .+/.test(cmd))) {
+      const next = [...lines.slice(-39), cmd];
+      setLines(next);
+      try { localStorage.setItem(historyKey, JSON.stringify(next)); } catch {}
+    }
+    if (cmd.startsWith("open ")) {
+      const project = projectFor(cmd.slice(5));
+      if (!project) return setMessage("Unknown project. Try ls projects/.");
+      window.open(project.url, "_blank", "noopener,noreferrer");
+      return;
+    }
+    if (cmd.startsWith("ssh ")) {
+      const destination = worlds.find(world => world.moon.toLowerCase() === cmd.slice(4));
+      if (!destination) return setMessage("Unknown moon. Try map.");
+      const moon = document.querySelector<HTMLAnchorElement>('.sky a.moon[href="' + destination.href + '"]');
+      if (moon) {
+        dialog.current?.close();
+        moon.click();
+        return;
+      }
+      cmd = destination.page.toLowerCase();
+    }
     if (cmd === "clear") return;
     if (cmd === "map" || cmd === "blackhole" || cmd === "black hole") {
       const hash = cmd === "map" ? "#map" : "#blackhole";
       window.history.replaceState(window.history.state, "", hash);
-      if (cmd === "map") setMap(true);
-      else setHorizon(true);
+      setMap(cmd === "map");
+      setHorizon(cmd !== "map");
       return;
     }
     if (cmd === "inspect") {
@@ -170,7 +220,7 @@ export default function Observatory({ warping, request }: { warping: boolean; re
       setMessage(idleEnabled ? "Idle mode off." : "Idle mode on · 90 seconds of inactivity");
       return;
     }
-    if (/^(ls|cat|cd)(\s|$)/.test(cmd) || ["tree","pwd","neofetch","history","man starfield"].includes(cmd)) {
+    if (/^(ls|cat|cd|grep|find)(\s|$)/.test(cmd) || ["whoami","git log","uptime","tree","pwd","neofetch","history","man starfield"].includes(cmd)) {
       if (cmd === "cd" || cmd.startsWith("cd ")) {
         const next = resolvePath(cwd, cmd.slice(2).trim() || "~");
         if (!Object.hasOwn(directories,next)) return setMessage("No such directory. Try tree.");
@@ -265,9 +315,9 @@ export default function Observatory({ warping, request }: { warping: boolean; re
         edit("");
         setHelp(false);
       }}>
-      {map ? <OrbitMap close={() => dialog.current?.close()} back={back} idle={idle}/> : horizon ? (
+      {map ? <OrbitMap close={() => dialog.current?.close()} back={back} idle={idle} discover={() => { fromMap.current = true; run("blackhole"); }}/> : horizon ? (
         <EventHorizon onCrossing={setCrossing} close={() => dialog.current?.close()}
-          back={back} />
+          back={back} fromMap={fromMap.current} />
       ) : (
           <div>
             <header>
@@ -277,24 +327,36 @@ export default function Observatory({ warping, request }: { warping: boolean; re
             </header>
             <form onSubmit={e => { e.preventDefault(); run(output && !query ? "clear" : selected ?? query); }}>
               <label htmlFor="shell"><span>farhan@</span>starfield:~{cwd && "/" + cwd}$</label>
-              <input id="shell" ref={input} role="combobox" aria-label="Command"
-                aria-expanded={!output} aria-controls={output ? undefined : "suggestions"} aria-autocomplete="list"
-                aria-activedescendant={!output && selected ? "cmd-" + index : undefined}
-                autoComplete="off" autoCapitalize="none" spellCheck={false} enterKeyHint="go"
-                value={query} placeholder={output ? "command" : selected || "help"} onChange={e => edit(e.target.value)}
-                onKeyDown={e => {
-                  if (output || !matches.length || e.nativeEvent.isComposing) return;
-                  if (e.key === "ArrowDown" || e.key === "ArrowUp") {
-                    e.preventDefault();
-                    setIndex((index + (e.key === "ArrowDown" ? 1 : -1) + matches.length) % matches.length);
-                  } else if (e.key === "Tab" && !e.shiftKey && selected && prefix && prefix !== selected) {
-                    e.preventDefault();
-                    edit(selected);
-                  }
-                }} />
+              <span className="shell-entry">
+                <input id="shell" ref={input} role="combobox" aria-label="Command"
+                  aria-expanded={!output} aria-controls={output ? undefined : "suggestions"} aria-autocomplete="list"
+                  aria-activedescendant={!output && selected ? "cmd-" + index : undefined}
+                  autoComplete="off" autoCapitalize="none" spellCheck={false} enterKeyHint="go"
+                  value={query} placeholder={output ? "command" : selected || "help"} onChange={e => edit(e.target.value)}
+                  onKeyDown={e => {
+                    if (e.nativeEvent.isComposing) return;
+                    if (lines.length && ((e.key === "ArrowUp" && (!query && index === 0 || recall.current)) ||
+                        (e.key === "ArrowDown" && recall.current))) {
+                      e.preventDefault();
+                      const offset = Math.min(lines.length, recall.current + (e.key === "ArrowUp" ? 1 : -1));
+                      edit(lines[lines.length-offset] ?? "");
+                      recall.current = offset;
+                      return;
+                    }
+                    if (output || !matches.length) return;
+                    if (e.key === "ArrowDown" || e.key === "ArrowUp") {
+                      e.preventDefault();
+                      setIndex((index + (e.key === "ArrowDown" ? 1 : -1) + matches.length) % matches.length);
+                    } else if (e.key === "Tab" && !e.shiftKey && selected && prefix && prefix !== selected) {
+                      e.preventDefault();
+                      edit(selected);
+                    }
+                  }} />
+                {!query && <span className="block-caret" aria-hidden/>}
+              </span>
               <button aria-label="Run command"><CornerDownLeft size={17} /></button>
             </form>
-            <p role="status">{message || (!matches.length && !/^(cat|ls|cd)\s/.test(prefix) && "No matches. Try help.")}</p>
+            <p role="status">{message || (!matches.length && !/^(cat|ls|cd|grep|find)\s/.test(prefix) && "No matches. Try help.")}</p>
             {output ? <div className="shell-output" key={output + lines.length} aria-live="polite">
               <Shell command={output} cwd={cwd} history={lines} run={run}/>
             </div> : <div className="commands" role="listbox" aria-label="Commands" id="suggestions">
@@ -307,7 +369,7 @@ export default function Observatory({ warping, request }: { warping: boolean; re
                 </button>
               ))}
             </div>}
-            <div className="keyguide">{output ? <span>Type a command or ↵ to clear</span> : <><span>↑ ↓ Select</span><span>Tab Complete</span><span>↵ Run</span></>}<span>Esc Close</span></div>
+            <div className="keyguide">{output ? <span>Type a command or ↵ to clear</span> : <><span>↑ History · ↓ Select</span><span>Tab Complete</span><span>↵ Run</span></>}<span>Esc Close</span></div>
           </div>
       )}
     </dialog>

@@ -43,6 +43,7 @@
   padding: max(12px,env(safe-area-inset-top)) 3vw max(20px,env(safe-area-inset-bottom));
 }
 .atlas-bar { display:flex; align-items:center; gap:8px; }
+@media(max-width:350px) { .atlas-bar { font-size:11px; gap:4px; } }
 .atlas-bar span { color:var(--muted-foreground); margin-right:auto; }
 .orrery {
   width: min(90vw, 76dvh, 820px);
@@ -77,12 +78,6 @@
   border-radius:50%;
 }
 .orbit-stop .satellite { display:block; }
-[data-world="Callisto"] {
-  background: url("../app/orbit.webp") center/contain no-repeat;
-  border-radius:0;
-  box-shadow:none;
-  filter:var(--planet-filter);
-}
 .orbit-stop b {
   position:absolute;
   top:calc(100% + 5px);
@@ -153,4 +148,108 @@
 }
 @media(max-width:550px) {
   .console .keyguide span:only-child { display:block; margin:0; }
+}
+
+/* A short tapered arc on the existing rotating arm, no extra animation clock. */
+.orbit-track:not(:first-child) .orbit-arm::before {
+  content:"";
+  position:absolute;
+  inset:-1px;
+  border-radius:50%;
+  background:conic-gradient(transparent 4deg,currentColor 90deg,transparent 90deg);
+  mask:radial-gradient(closest-side,transparent calc(100% - 2px),#000 calc(100% - 1px));
+  opacity:.58;
+}
+.locator {
+  position:absolute;
+  width:calc(var(--diameter) + 15px);
+  stroke-width:1.25;
+  pointer-events:none;
+}
+.orbit-track:first-child .locator { width:58%; stroke-width:.8; }
+.atlas-key { position:relative; }
+.position-fix {
+  position:absolute;
+  bottom:calc(100% + 18px);
+  left:50%;
+  transform:translateX(-50%);
+  display:flex;
+  align-items:center;
+  gap:10px;
+  color:var(--muted-foreground);
+  white-space:nowrap;
+  font-size:10px;
+  text-transform:uppercase;
+  letter-spacing:.11em;
+}
+.position-fix :is(svg,strong){ color:var(--foreground); font-weight:500; }
+.visited-stop { margin-left:4px; color:var(--foreground); }
+.console .anomaly {
+  position:absolute;
+  right:0;
+  top:0;
+  width:48px;
+  height:48px;
+  border-radius:50%;
+}
+.anomaly span {
+  position:relative;
+  width:21px;
+  aspect-ratio:1;
+  border-radius:50%;
+  background:#050505;
+  border:1px solid #eee;
+  box-shadow:0 0 6px #888,0 0 15px #9998;
+  transform:rotate(-22deg);
+}
+.anomaly span::after {
+  content:"";
+  position:absolute;
+  inset:31% -55%;
+  border-radius:50%;
+  border:1px solid currentColor;
+  box-shadow:0 1px 2px #888;
+}
+@media(max-height:900px) and (min-width:551px) {
+  .orrery { width:min(88vw,calc(100dvh - 205px)); }
+}
+@media(max-height:680px) {
+  .position-fix { bottom:calc(100% + 5px); }
+  .orrery { width:min(84vw,calc(100dvh - 178px)); }
+  .orbit-stop b { display:none; }
+}
+@media(max-height:460px) {
+  .position-fix { display:none; }
+  .orrery { width:min(78vw,calc(100dvh - 126px)); }
+  .console .anomaly { right:-18%; }
+}
+
+.shell-entry { display:flex; flex:1; min-width:0; position:relative; }
+.shell-entry input { caret-shape:block; }
+.shell-entry input:placeholder-shown { caret-color:transparent; }
+.shell-entry input:placeholder-shown::placeholder { text-indent:1.1ch; }
+.shell-entry input:focus + .block-caret {
+  position:absolute;
+  left:0;
+  width:8px;
+  height:1.2em;
+  top:50%;
+  translate:0 -50%;
+  background:currentColor;
+  pointer-events:none;
+}
+@keyframes caret-blink { 50% { opacity:0; } }
+@media(prefers-reduced-motion:no-preference) {
+  html:not([data-drift-paused]) .block-caret { animation:caret-blink 1.15s steps(1) infinite; }
+}
+.shell-output .shell-hits button { display:flex; width:100%; justify-content:space-between; text-decoration:none; padding:8px; }
+.shell-hits small,.work-log small { color:var(--muted-foreground); font-size:11px; }
+.work-log li { position:relative; padding:0 0 18px 20px; border-left:1px solid var(--border); margin-left:5px; }
+.work-log li::before { content:""; position:absolute; left:-4px; top:7px; width:7px; height:7px; background:currentColor; border-radius:50%; }
+.work-log li:last-child { border-color:transparent; }
+.work-log strong { display:block; }
+.commands b { overflow-wrap:anywhere; }
+@media(max-width:460px) {
+  .commands b { font-size:12px; }
+  .shell-output .shell-hits button { flex-wrap:wrap; gap:1px 12px; }
 }

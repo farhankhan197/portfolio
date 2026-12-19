@@ -488,6 +488,7 @@ html:not([data-warp]) .sky:hover .planet {
     [data-drift-paused] .sky .moon,
     .sky[data-offscreen] .moon,
     [data-travel] .sky .moon,
+    [data-returning] .sky .moon,
     .sky:focus-within .moon,
     .sky:has(.moon:active) .moon {
       animation-play-state: paused;
@@ -522,6 +523,20 @@ html:not([data-warp]) .sky:hover .planet {
     }
   }
 }
+/* Use the same artwork for the map, active page and in-flight bodies. */
+.chart-callisto {
+  position:absolute;
+  left:50%;
+  top:50%;
+  translate:-50% -50%;
+  width:46.25%;
+  aspect-ratio:1;
+  border-radius:50%;
+}
+:is(.chart-callisto,.destination):hover {
+  outline:1px dashed var(--muted-foreground);
+  outline-offset:6px;
+}
 [data-world="Europa"] { --terrain: url("/moons/europa.webp"); }
 [data-world="Ganymede"] { --terrain: url("/moons/ganymede.webp"); }
 [data-world="Io"] { --terrain: url("/moons/io.webp"); }
@@ -529,6 +544,55 @@ html:not([data-warp]) .sky:hover .planet {
   background: #151515 var(--terrain) center / cover no-repeat;
   border-radius: 50%;
   box-shadow: 0 0 0 1px #8884, 0 0 28px #8882;
+}
+span[data-world="Callisto"] {
+  background: url("./orbit.webp") center/contain no-repeat;
+  border-radius:0;
+  box-shadow:none;
+  filter:var(--planet-filter);
+}
+#pages a:has(.nav-world)::before { display:none; }
+.nav-world {
+  position:absolute;
+  display:none;
+  align-items:center;
+  gap:8px;
+  color:var(--muted-foreground);
+  font:10px var(--font-geist-mono);
+  text-transform:uppercase;
+  letter-spacing:.1em;
+  pointer-events:none;
+}
+.nav-world [data-world] { width:15px; aspect-ratio:1; }
+.nav-world [data-world="Callisto"] { width:27px; }
+@media(min-width:768px) {
+  #pages a:is([aria-current],:hover,:focus-visible) .nav-world {
+    display:flex;
+    right:calc(100% + 6px);
+    top:50%;
+    translate:0 -50%;
+    font-size:0;
+    letter-spacing:0;
+  }
+  #pages a:is(:hover,:focus-visible) .nav-world::after {
+    content:attr(data-name);
+    position:absolute;
+    left:calc(100% + 6px);
+    top:calc(50% + 12px);
+    font-size:9px;
+    letter-spacing:.09em;
+  }
+}
+@media(min-width:768px) and (max-width:1050px) {
+  .mast #pages { gap:27px; left:50%; }
+  .nav-world [data-world] { width:11px; }
+  .nav-world [data-world="Callisto"] { width:19px; }
+  #pages a:is([aria-current],:hover,:focus-visible) .nav-world { right:calc(100% + 3px); }
+}
+@media(max-width:767px) {
+  .nav-world::after { content:attr(data-name); }
+  .nav-world { display:flex; right:0; top:50%; translate:0 -50%; }
+  #pages a[aria-current]:has(.nav-world)::before { display:block; }
 }
 .satellite {
   position: relative;

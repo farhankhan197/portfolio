@@ -286,7 +286,8 @@ export default function StarField() {
       if (destination) return;
       clearTimeout(timer);
       flight?.cancel();
-      const source = link.querySelector<HTMLElement>(".satellite");
+      const source = link.querySelector<HTMLElement>(".satellite") ??
+        (link.pathname === "/" ? document.querySelector<HTMLElement>(".destination") : null);
       if (source && typeof source.animate === "function") {
         flight = launchMoon(source, travelMs, () => { flight = undefined; });
       }

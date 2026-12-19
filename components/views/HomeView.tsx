@@ -1,4 +1,5 @@
 "use client";
+import { openMap, worlds } from "@/lib/orbits";
 import Image from "next/image";
 import { Doto } from "next/font/google";
 import Link from "next/link";
@@ -40,11 +41,9 @@ export default function HomeView(): JSX.Element {
               <Planet />
             </div>
             <span className="world-name">Callisto</span>
-            {[
-              { moon: "Europa", page: "About", href: "/about" },
-              { moon: "Ganymede", page: "Projects", href: "/projects" },
-              { moon: "Io", page: "Skills", href: "/skills" },
-            ].map(({ moon, page, href }) => (
+            <button className="chart-callisto" aria-label="Callisto — open orbital map"
+              title="Open orbital map" aria-haspopup="dialog" onClick={openMap} />
+            {worlds.slice(1).map(({ moon, page, href }) => (
               <Link prefetch={false} key={moon} className="moon" href={href} aria-label={`${moon} — ${page}`}>
                 <span className="satellite" data-world={moon}>
                   <span className="moon-texture" data-world={moon} aria-hidden="true" />

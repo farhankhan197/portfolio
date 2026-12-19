@@ -5,6 +5,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { Menu, Pause, Play, Terminal, X } from "lucide-react";
 import { ModeToggle } from "@/components/ModeToggle";
+import { visit, worlds } from "@/lib/orbits";
 import { navItems } from "@/lib/data";
 
 function prepareTerminal() {
@@ -25,6 +26,7 @@ export default function Navbar() {
 
   useEffect(() => {
     setOpen(false);
+    if (worlds.some(world => world.href === pathname)) visit(pathname);
   }, [pathname]);
 
   useEffect(() => {
@@ -104,17 +106,23 @@ export default function Navbar() {
           </button>
         </div>
         <nav id="pages" data-open={open}>
-          {pages.map((item) => (
-            <Link
-              prefetch={false}
-              key={item.path}
-              href={item.path}
-              onClick={() => setOpen(false)}
-              aria-current={pathname === item.path ? "page" : undefined}
-            >
-              {item.name}
-            </Link>
-          ))}
+          {pages.map(item => {
+            const world = worlds.find(w => w.href === item.path);
+            return (
+              <Link
+                prefetch={false}
+                key={item.path}
+                href={item.path}
+                onClick={() => setOpen(false)}
+                aria-current={pathname === item.path ? "page" : undefined}
+              >
+                {world && <span className="nav-world" data-name={world.moon} aria-hidden="true">
+                  <span data-world={world.moon} />
+                </span>}
+                {item.name}
+              </Link>
+            );
+          })}
         </nav>
       </div>
     </header>
