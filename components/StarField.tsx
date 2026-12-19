@@ -9,7 +9,7 @@ import { launchMoon } from "./moonFlight";
 import dynamic from "next/dynamic";
 import type { SkyState } from "./starRenderer";
 
-const destinations = new Set(["/", ...navItems.map((item) => item.path)]);
+const destinations = new Set(["/behind-the-scenes", "/", ...navItems.map((item) => item.path)]);
 const travelMs = 600;
 const Observatory = dynamic(() => import("./Observatory"), { ssr: false });
 
@@ -33,9 +33,15 @@ export default function StarField() {
       e.preventDefault();
       open();
     }
+    function discovery() {
+      if (["#map", "#blackhole"].includes(location.hash)) setTerminal(n => n+1);
+    }
+    discovery();
+    window.addEventListener("hashchange", discovery);
     window.addEventListener("open-terminal", open);
     window.addEventListener("keydown", shortcut);
     return () => {
+      window.removeEventListener("hashchange", discovery);
       window.removeEventListener("open-terminal", open);
       window.removeEventListener("keydown", shortcut);
     };
@@ -140,7 +146,7 @@ export default function StarField() {
         dark: root.classList.contains("dark"),
         drifting: motionEnabled(),
         hidden: document.hidden || root.hasAttribute("data-horizon"),
-        lens: lens.current && { ...lens.current, y: lens.current.y - scrollY },
+        lens: !root.hasAttribute("data-map") && !root.hasAttribute("data-map-flight") && lens.current ? { ...lens.current, y: lens.current.y - scrollY } : null,
         meteor,
         ramp,
       };
@@ -207,6 +213,7 @@ export default function StarField() {
       cancelAnimationFrame(landingFrame);
       destination = "";
       root.removeAttribute("data-travel");
+      root.removeAttribute("data-map-flight");
       release();
     }
     function depart() {
@@ -214,6 +221,7 @@ export default function StarField() {
       arrivalTimer = window.setTimeout(cancelTravel, 1400);
       // Avoid the router's synchronous scroll measurements when already
       // at the origin. Retain its focus handling for keyboard navigation.
+      if (destination === location.pathname) return arriveAtPage();
       navigation.current.push(destination, {
         scroll: !pointerNavigation || scrollX !== 0 || scrollY !== 0,
       });
@@ -228,7 +236,7 @@ export default function StarField() {
         : null;
       if (!link || link.target || link.hasAttribute("download") ||
           link.origin !== location.origin || link.hash || link.search ||
-          !destinations.has(link.pathname) || link.pathname === location.pathname) return;
+          !destinations.has(link.pathname) || (link.pathname === location.pathname && !link.matches(".orbit-stop"))) return;
 
       // Intercept only ordinary portfolio links before Next's Link handler.
       event.preventDefault();
@@ -239,6 +247,7 @@ export default function StarField() {
       if (source && typeof source.animate === "function") {
         flight = launchMoon(source, travelMs, () => { flight = undefined; });
       }
+      if (link.matches(".orbit-stop")) root.setAttribute("data-map-flight", "");
       destination = link.pathname;
       pointerNavigation = event.detail > 0;
       accelerate(travelMs);
@@ -291,7 +300,7 @@ export default function StarField() {
     });
     observer.observe(root, {
       attributes: true,
-      attributeFilter: ["class", "data-drift-paused", "data-horizon"],
+      attributeFilter: ["class", "data-drift-paused", "data-horizon", "data-map"],
     });
 
     arrive.current = arriveAtPage;
@@ -337,6 +346,11 @@ export default function StarField() {
   return (
     <>
       <div aria-hidden="true" ref={canvas} />
+      <svg className="flyby" viewBox="0 0 80 40" aria-hidden="true" fill="none" stroke="currentColor">
+        <path d="M4 14h24v12H4zM52 14h24v12H52zM4 20h72M12 14v12m8-12v12m40-12v12m8-12v12M40 3v34"/>
+        <path d="M34 12h12v16H34zM31 4q9 14 18 0Z" fill="var(--background)"/>
+        <circle cx="40" cy="2" r="1.5" fill="currentColor"/>
+      </svg>
       {terminal > 0 && <Observatory warping={active} request={terminal} />}
       <button className="warp" ref={button} data-active={active}>
         <ChevronsRight size={18} />

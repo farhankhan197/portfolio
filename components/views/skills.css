@@ -1,0 +1,39 @@
+.skill-chip {
+  display:inline-flex;
+  align-items:center;
+  gap:8px;
+  font:13px var(--font-geist-mono);
+  border:1px solid var(--border);
+  border-radius:6px;
+  padding:7px 10px;
+  min-height:36px;
+}
+.inventory .skill-chip { font-size:13px; }
+button.skill-chip { background:var(--muted); }
+button.skill-chip::after { content:"+"; }
+button.skill-chip[aria-expanded=true]::after { content:"−"; }
+button.skill-chip:hover,button.skill-chip[aria-expanded=true] {
+  color:var(--background); background:var(--foreground);
+}
+.skill-links { flex-basis:100%; padding-top:12px; }
+.skill-links strong { font:13px var(--font-geist-mono); }
+.skill-links a {
+  display:block;
+  position:relative;
+  margin-left:6px;
+  padding:12px 0 2px 24px;
+  font-size:15px;
+}
+.skill-links a::before {
+  content:"";
+  position:absolute;
+  inset:0 auto 12px 0;
+  width:16px;
+  border:solid var(--muted-foreground);
+  border-width:0 0 1px 1px;
+}
+.skill-links a:not(:last-child)::after {
+  content:""; position:absolute; bottom:0; left:0; height:12px; border-left:1px solid var(--muted-foreground);
+}
+.skill-links small { display:block; color:var(--muted-foreground); font:11px var(--font-geist-mono); }
+.skill-links a:hover { text-decoration:underline; }

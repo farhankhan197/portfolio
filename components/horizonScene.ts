@@ -70,7 +70,9 @@ export function horizonScene(
       progress = 0;
       reveal = 1;
     } else {
-      time += dt;
+      // Slow the disk clock as the observer approaches the horizon.
+      // The camera and input keep their own real-time clock.
+      time += dt * (beyond ? 1 : 1 - .94 * progress ** 2);
       reveal = Math.min(1, reveal+dt/(beyond ? 1.9 : 1.3));
       if (plunge > 0) {
         plunge += dt/.78;

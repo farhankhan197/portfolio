@@ -1,10 +1,22 @@
 "use client";
-import { JSX } from "react";
+import { JSX, useState } from "react";
 import Planet from "@/components/Planet";
 import Footer from "@/components/Footer";
-import { skillCategories } from "@/lib/data";
+import "./skills.css";
+import { skillCategories, workExperience, projects } from "@/lib/data";
+
+const evidence = [
+  ...workExperience.map(job => ({title: job.company, detail: job.jobTitle, ...job})),
+  ...projects.map(project => ({detail: "Project", ...project})),
+];
+function related(skill: string) {
+  const tag = skill === "PostgreSQL" ? "Postgres" : skill;
+  return evidence.filter(item => item.techStack?.includes(tag));
+}
 
 export default function SkillsView(): JSX.Element {
+  const [selected, setSelected] = useState<{category:string; name:string}>();
+
   return (
     <div className="min-h-screen flex flex-col items-center pt-6 bg-transparent text-foreground">
 
@@ -34,14 +46,25 @@ export default function SkillsView(): JSX.Element {
                 {skill.category}
               </h2>
               <div className="flex flex-wrap gap-2">
-                {skill.list.map((item) => (
-                  <span
-                    key={item}
-                    className="font-mono text-xs bg-muted/80 text-foreground/90 border border-border/60 rounded-md px-2.5 py-1"
-                  >
-                    {item}
-                  </span>
-                ))}
+                {skill.list.map(item => {
+                  const active = selected?.category === skill.category && selected.name === item;
+                  return related(item).length ? (
+                    <button key={item} aria-expanded={active} className="skill-chip"
+                      onClick={() => setSelected(active ? undefined : {category:skill.category, name:item})}>
+                      {item}
+                    </button>
+                  ) : <span key={item} className="skill-chip">{item}</span>;
+                })}
+                {selected?.category === skill.category && (
+                  <div className="skill-links" aria-live="polite">
+                    <strong>{selected.name}</strong>
+                    {related(selected.name).map(item => (
+                      <a key={item.detail + item.title} href={item.url} target="_blank" rel="noopener noreferrer">
+                        <small>{item.detail}</small>{item.title} ↗
+                      </a>
+                    ))}
+                  </div>
+                )}
               </div>
             </section>
           ))}

@@ -4,8 +4,10 @@ export function launchMoon(source: HTMLElement, duration: number, onEnd: () => v
   const width = innerWidth;
   const height = innerHeight;
   const start = source.getBoundingClientRect();
-  const body = source.querySelector<HTMLElement>(".moon-texture");
-  if (!body) return;
+  const texture = source.querySelector<HTMLElement>(".moon-texture");
+  // The map unmounts on departure. Its texture must survive the dialog.
+  if (!texture) return;
+  const body = source.closest(".orbit-stop") ? texture.cloneNode() as HTMLElement : texture;
   const size = 320;
   const centered = (x: number, y: number, diameter: number) => ({
     translate: `${x - size / 2}px ${y - size / 2}px`,
@@ -31,7 +33,7 @@ export function launchMoon(source: HTMLElement, duration: number, onEnd: () => v
     motion.cancel();
     body.remove();
     body.classList.remove("moon-flight");
-    if (source.isConnected) source.append(body);
+    if (source.isConnected && body === texture) source.append(body);
     source.style.visibility = "";
     if (target) target.style.visibility = "";
     window.removeEventListener("resize", resize);
@@ -50,10 +52,17 @@ export function launchMoon(source: HTMLElement, duration: number, onEnd: () => v
 
   const land = () => {
     if (!body.isConnected) return;
-    target = document.querySelector<HTMLElement>(".destination");
-    if (!target || target.dataset.world !== body.dataset.world) {
+    const home = body.dataset.world === "Callisto";
+    target = document.querySelector<HTMLElement>(home ? ".sky .planet-light" : ".destination");
+    if (!target || (!home && target.dataset.world !== body.dataset.world)) {
       cancel();
       return;
+    }
+    // The flight replaces Callisto's separate entrance on a home arrival.
+    if (home) {
+      target.querySelector(".planet")?.getAnimations().forEach(animation => {
+        if (animation instanceof CSSAnimation && animation.animationName === "orbital-entry") animation.finish();
+      });
     }
     landingScroll = scrollY;
     const end = at(target.getBoundingClientRect());

@@ -1,0 +1,11 @@
+.notes { max-width:760px; padding:60px 0; margin-inline:auto; }
+.notes code,.notes figure { font:12px var(--font-geist-mono); color:var(--muted-foreground); }
+.notes h1 { font-size:clamp(38px,7vw,76px); line-height:1.1; margin:16px 0 52px; }
+.notes section { border-top:1px solid var(--border); padding:36px 0; }
+.notes h2 { font-size:clamp(26px,4vw,36px); letter-spacing:-.04em; font-weight:550; margin:10px 0; }
+.notes p { color:var(--muted-foreground); font-size:17px; line-height:1.75; }
+.notes a,.notes button { display:inline-block; text-decoration:underline; text-underline-offset:5px; padding:12px 0; }
+.notes figure { display:flex; flex-wrap:wrap; gap:16px; align-items:center; color:var(--foreground); }
+.notes svg { width:100%; max-height:300px; margin-top:20px; }
+.notes label { display:flex; align-items:center; flex:1; gap:12px; }
+.notes input { flex:1; width:80px; accent-color:var(--foreground); }

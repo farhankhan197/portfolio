@@ -1,8 +1,12 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import dynamic from "next/dynamic";
 import { ArrowRight, CornerDownLeft, Terminal, X } from "lucide-react";
 import { useTheme } from "next-themes";
 import { socialLinks } from "@/lib/data";
+import OrbitMap from "./OrbitMap";
+import Shell, { directories, resolvePath, shellCommands } from "./Shell";
+import "./observatory-tools.css";
+import { useRouter } from "next/navigation";
 import { startEngine } from "./engineAudio";
 
 const EventHorizon = dynamic(() => import("./EventHorizon"), { ssr: false });
@@ -13,10 +17,12 @@ const commands = [
   ["skills", "Technical capabilities"],
   ["resume", "Download resume"],
   ["contact", "Get in touch"],
+  ["map", "Orbital navigation"],
   ["warp", "Engage warp drive"],
   ["theme", "Switch appearance"],
   ["sound", "Ambient audio"],
   ["home", "Return home"],
+  ["man starfield", "Interaction guide"],
   ["help", "Show more commands"],
 ];
 const extras = [
@@ -32,6 +38,13 @@ export default function Observatory({ warping, request }: { warping: boolean; re
   const [sound, setSound] = useState(false);
   const [message, setMessage] = useState("");
   const [horizon, setHorizon] = useState(false);
+  const router = useRouter();
+  const [map, setMap] = useState(false);
+  const [idleEnabled, setIdleEnabled] = useState(false);
+  const [idle, setIdle] = useState(false);
+  const [cwd, setCwd] = useState("");
+  const [output, setOutput] = useState("");
+  const [lines, setLines] = useState<string[]>([]);
   const [crossing, setCrossing] = useState(false);
 
   const { resolvedTheme, setTheme } = useTheme();
@@ -39,17 +52,21 @@ export default function Observatory({ warping, request }: { warping: boolean; re
   const [index, setIndex] = useState(0);
   const [help, setHelp] = useState(false);
   const prefix = query.trim().toLowerCase();
-  const matches = (prefix || help ? commands.concat(extras) : commands)
+  const matches = (prefix || help ? commands.concat(extras, shellCommands(cwd)) : commands)
     .filter(([name]) => name.startsWith(prefix));
   const selected = matches[index]?.[0];
   function edit(value: string) {
+    setOutput("");
     setQuery(value);
     setIndex(0);
     setMessage("");
   }
-  useEffect(() => {
+  useLayoutEffect(() => {
+    const hash = location.hash;
+    setHorizon(hash === "#blackhole");
+    setMap(hash === "#map");
     dialog.current?.showModal();
-    input.current?.focus({ preventScroll: true });
+    if (!["#map", "#blackhole"].includes(hash)) input.current?.focus({ preventScroll: true });
   }, [request]);
   useEffect(() => () => engine.current?.close(), []);
   useEffect(() => {
@@ -79,9 +96,88 @@ export default function Observatory({ warping, request }: { warping: boolean; re
     return () => root.removeAttribute("data-horizon");
   }, [horizon]);
 
+  useLayoutEffect(() => {
+    if (!map) return;
+    if (idle) dialog.current?.showModal();
+    document.documentElement.setAttribute("data-map", "");
+    return () => document.documentElement.removeAttribute("data-map");
+  }, [map, idle]);
+
+  useEffect(() => {
+    if (!idleEnabled) return;
+    let timer = 0;
+    function wake() {
+      if (idle) {
+        dialog.current?.close();
+        return;
+      }
+      clearTimeout(timer);
+      timer = window.setTimeout(() => {
+        if (document.hidden || dialog.current?.open || document.querySelector("dialog[open], [data-travel], [data-drift-paused], #pages[data-open=true]") ||
+            document.activeElement?.closest("input, textarea, select, [contenteditable]") ||
+            matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+        setIdle(true);
+        setMap(true);
+      }, 90000);
+    }
+    const events = ["pointerdown", "pointermove", "keydown", "scroll", "wheel", "visibilitychange"];
+    events.forEach(name => document.addEventListener(name, wake, {passive:true}));
+    if (!idle) wake();
+    return () => {
+      clearTimeout(timer);
+      events.forEach(name => document.removeEventListener(name, wake));
+    };
+  }, [idleEnabled, idle, map, horizon, request]);
+
+  function clearDiscovery() {
+    if (["#map", "#blackhole"].includes(location.hash)) {
+      window.history.replaceState(window.history.state, "", location.pathname + location.search);
+    }
+  }
+  function back() {
+    clearDiscovery();
+    setMap(false);
+    setHorizon(false);
+    setCrossing(false);
+    requestAnimationFrame(() => input.current?.focus());
+  }
+
   function run(value: string) {
     const cmd = value.trim().toLowerCase();
     edit("");
+    setHelp(false);
+    if (!cmd) return;
+    setLines(previous => [...previous.slice(-39), cmd]);
+    if (cmd === "clear") return;
+    if (cmd === "map" || cmd === "blackhole" || cmd === "black hole") {
+      const hash = cmd === "map" ? "#map" : "#blackhole";
+      window.history.replaceState(window.history.state, "", hash);
+      if (cmd === "map") setMap(true);
+      else setHorizon(true);
+      return;
+    }
+    if (cmd === "inspect") {
+      dialog.current?.close();
+      router.push("/behind-the-scenes");
+      return;
+    }
+    if (cmd === "idle") {
+      if (!idleEnabled && (matchMedia("(prefers-reduced-motion: reduce)").matches ||
+          document.documentElement.hasAttribute("data-drift-paused"))) return setMessage("Motion is disabled.");
+      setIdleEnabled(!idleEnabled);
+      setMessage(idleEnabled ? "Idle mode off." : "Idle mode on · 90 seconds of inactivity");
+      return;
+    }
+    if (/^(ls|cat|cd)(\s|$)/.test(cmd) || ["tree","pwd","neofetch","history","man starfield"].includes(cmd)) {
+      if (cmd === "cd" || cmd.startsWith("cd ")) {
+        const next = resolvePath(cwd, cmd.slice(2).trim() || "~");
+        if (!Object.hasOwn(directories,next)) return setMessage("No such directory. Try tree.");
+        setCwd(next);
+      }
+      setOutput(cmd);
+      input.current?.focus({preventScroll:true});
+      return;
+    }
     if (cmd === "help") {
       setHelp(true);
       setMessage("↑ ↓ select · Tab completes · Enter runs a prefix");
@@ -108,10 +204,7 @@ export default function Observatory({ warping, request }: { warping: boolean; re
       return;
     }
     if (cmd === "exit") return dialog.current?.close();
-    if (cmd === "blackhole" || cmd === "black hole") {
-      setHorizon(true);
-      return;
-    }
+
     if (cmd === "sound") {
       // Keep Enter on the toggle after clearing the command filter.
       setIndex(commands.findIndex(([name]) => name === "sound"));
@@ -158,22 +251,21 @@ export default function Observatory({ warping, request }: { warping: boolean; re
 
 
   return (
-    <dialog ref={dialog} className={horizon ? "console observing" : "console"}
-      aria-label={horizon ? "Starfield event horizon" : "Starfield terminal"}
+    <dialog ref={dialog} className={map ? "console observing mapping" : horizon ? "console observing" : "console"}
+      aria-label={map ? "Orbital map" : horizon ? "Starfield event horizon" : "Starfield terminal"}
       onClick={e => { if (e.target === e.currentTarget) e.currentTarget.close(); }}
       onClose={() => {
+        clearDiscovery();
+        setMap(false);
+        setIdle(false);
         setHorizon(false);
         setCrossing(false);
         edit("");
         setHelp(false);
       }}>
-      {horizon ? (
+      {map ? <OrbitMap close={() => dialog.current?.close()} back={back} idle={idle}/> : horizon ? (
         <EventHorizon onCrossing={setCrossing} close={() => dialog.current?.close()}
-          back={() => {
-            setHorizon(false);
-            setCrossing(false);
-            requestAnimationFrame(() => input.current?.focus());
-          }} />
+          back={back} />
       ) : (
           <div>
             <header>
@@ -181,15 +273,15 @@ export default function Observatory({ warping, request }: { warping: boolean; re
               <span>/ terminal</span>
               <button aria-label="Close terminal" onClick={() => dialog.current?.close()}><X size={18} /></button>
             </header>
-            <form onSubmit={e => { e.preventDefault(); run(selected ?? query); }}>
-              <label htmlFor="shell">farhan@starfield:~$</label>
+            <form onSubmit={e => { e.preventDefault(); run(output && !query ? "clear" : selected ?? query); }}>
+              <label htmlFor="shell"><span>farhan@</span>starfield:~{cwd && "/" + cwd}$</label>
               <input id="shell" ref={input} role="combobox" aria-label="Command"
-                aria-expanded="true" aria-controls="suggestions" aria-autocomplete="list"
-                aria-activedescendant={selected ? "cmd-" + index : undefined}
+                aria-expanded={!output} aria-controls={output ? undefined : "suggestions"} aria-autocomplete="list"
+                aria-activedescendant={!output && selected ? "cmd-" + index : undefined}
                 autoComplete="off" autoCapitalize="none" spellCheck={false} enterKeyHint="go"
-                value={query} placeholder={selected || "help"} onChange={e => edit(e.target.value)}
+                value={query} placeholder={output ? "command" : selected || "help"} onChange={e => edit(e.target.value)}
                 onKeyDown={e => {
-                  if (!matches.length || e.nativeEvent.isComposing) return;
+                  if (output || !matches.length || e.nativeEvent.isComposing) return;
                   if (e.key === "ArrowDown" || e.key === "ArrowUp") {
                     e.preventDefault();
                     setIndex((index + (e.key === "ArrowDown" ? 1 : -1) + matches.length) % matches.length);
@@ -200,18 +292,20 @@ export default function Observatory({ warping, request }: { warping: boolean; re
                 }} />
               <button aria-label="Run command"><CornerDownLeft size={17} /></button>
             </form>
-            <p role="status">{message || (!matches.length && "No matches. Try help.")}</p>
-            <div className="commands" role="listbox" aria-label="Commands" id="suggestions">
+            <p role="status">{message || (!matches.length && !/^(cat|ls|cd)\s/.test(prefix) && "No matches. Try help.")}</p>
+            {output ? <div className="shell-output" key={output + lines.length} aria-live="polite">
+              <Shell command={output} cwd={cwd} history={lines} run={run}/>
+            </div> : <div className="commands" role="listbox" aria-label="Commands" id="suggestions">
               {matches.map(([cmd, description], i) => (
                 <button key={cmd} role="option" id={"cmd-" + i} tabIndex={-1}
                   aria-selected={index === i} onMouseDown={e => e.preventDefault()} onClick={() => run(cmd)}>
                   <ArrowRight size={14} />
                   <b>{cmd}</b>
-                  <span>{cmd === "sound" ? "Ambience · " + (sound ? "on" : "off") : description}</span>
+                  <span>{cmd === "sound" ? "Ambience · " + (sound ? "on" : "off") : cmd === "idle" ? "Idle mode · " + (idleEnabled ? "on" : "off") : description}</span>
                 </button>
               ))}
-            </div>
-            <div className="keyguide"><span>↑ ↓ Select</span><span>Tab Complete</span><span>↵ Run</span><span>Esc Close</span></div>
+            </div>}
+            <div className="keyguide">{output ? <span>Type a command or ↵ to clear</span> : <><span>↑ ↓ Select</span><span>Tab Complete</span><span>↵ Run</span></>}<span>Esc Close</span></div>
           </div>
       )}
     </dialog>

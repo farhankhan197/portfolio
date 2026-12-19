@@ -1,0 +1,156 @@
+.shell-output {
+  padding: 4px 22px 22px;
+  max-height: 51dvh;
+  overflow: auto;
+  overflow-wrap: anywhere;
+  font-size: 13px;
+  line-height: 1.8;
+}
+.shell-output button, .shell-output a {
+  text-decoration: underline;
+  text-decoration-color: var(--muted-foreground);
+  text-underline-offset: 4px;
+  display: inline-flex;
+  min-height: 36px;
+  padding: 0 4px;
+  text-align: left;
+}
+.shell-output dd { color: var(--muted-foreground); margin-bottom: 12px; }
+.file-list, .fetch { display: flex; flex-wrap: wrap; gap: 6px 16px; }
+.fetch { align-items: center; }
+.fetch > div { flex: 1 1 240px; }
+.fetch pre { line-height: 1.2; font-size: clamp(10px,3vw,13px); padding: 6px; }
+.fetch button:first-child { text-decoration: none; }
+.history button { display: block; }
+.resume-view { width: 100%; height: 40dvh; }
+@media(max-width: 520px) {
+  .console label span { display: none; }
+  .console .commands button { text-align: left; }
+  .commands span { text-align: right; }
+}
+
+.console.mapping, .console.mapping::backdrop {
+  background: transparent;
+  color: var(--foreground);
+  box-shadow: none;
+}
+:is([data-map],[data-map-flight]) body > :is(main,footer,.mast,.warp,.lost,div:not([aria-hidden])) { visibility: hidden; }
+[data-map] .sky * { animation-play-state: paused !important; }
+.atlas {
+  height: 100%;
+  display: grid;
+  grid-template-rows: auto 1fr auto;
+  padding: max(12px,env(safe-area-inset-top)) 3vw max(20px,env(safe-area-inset-bottom));
+}
+.atlas-bar { display:flex; align-items:center; gap:8px; }
+.atlas-bar span { color:var(--muted-foreground); margin-right:auto; }
+.orrery {
+  width: min(90vw, 76dvh, 820px);
+  aspect-ratio: 1;
+  position: relative;
+  place-self: center;
+  container-type: inline-size;
+  background: radial-gradient(circle, #8882, transparent 49%);
+}
+.orbit-track {
+  position: absolute;
+  inset: var(--inset);
+  pointer-events: none;
+  border: 1px solid color-mix(in srgb, var(--foreground) 18%,transparent);
+  border-radius: 50%;
+}
+.orbit-track:first-child { --inset: 50%; --diameter: 46cqw; border:0; }
+.orbit-track:nth-child(2) { --angle:-75deg; --inset: 20%; --diameter: 9cqw; --phase:-57s; }
+.orbit-track:nth-child(3) { --angle:45deg; --inset: 13%; --diameter: 11cqw; --phase:-9s; }
+.orbit-track:nth-child(4) { --angle:165deg; --inset: 6%; --diameter: 6.5cqw; --phase:-33s; }
+.orbit-arm { position:absolute; inset:0; }
+.orbit-stop {
+  position:absolute;
+  top:50%;
+  left:100%;
+  translate:-50% -50%;
+  display:grid;
+  place-items:center;
+  pointer-events:auto;
+  min-width:44px;
+  min-height:44px;
+  border-radius:50%;
+}
+.orbit-stop .satellite { display:block; }
+[data-world="Callisto"] {
+  background: url("../app/orbit.webp") center/contain no-repeat;
+  border-radius:0;
+  box-shadow:none;
+  filter:var(--planet-filter);
+}
+.orbit-stop b {
+  position:absolute;
+  top:calc(100% + 5px);
+  letter-spacing:.12em;
+  text-transform:uppercase;
+  font:500 clamp(10px,1.7cqw,13px) var(--font-geist-mono);
+  background:var(--background);
+  padding:1px 4px;
+  border-radius:3px;
+}
+.orbit-track:first-child b { top:79%; }
+.orbit-stop:is(:hover,:focus-visible,[data-lit=true]) b {
+  background:var(--foreground); color:var(--background);
+}
+.atlas-key {
+  display:flex;
+  justify-self:center;
+  width:min(100%,560px);
+  border-top:1px solid var(--border);
+}
+.atlas-key button {
+  display:grid;
+  width:25%;
+  padding-block:12px;
+  gap:3px;
+  font-size:clamp(12px,3vw,15px);
+  position:relative;
+}
+.atlas-key button[aria-current]::before {
+  content:""; position:absolute; inset:-1px 15% auto; height:1px; background:currentColor;
+}
+.atlas-key small { font-size:10px; color:var(--muted-foreground); text-transform:uppercase; letter-spacing:.07em; }
+.atlas[data-idle=true] :is(.atlas-bar,.atlas-key,b) { visibility:hidden; }
+.atlas[data-idle=true] * { pointer-events:none; }
+@keyframes atlas-spin { to { transform:rotate(1turn); } }
+@keyframes atlas-zoom { from { transform:scale(2.6); opacity:0; } }
+@media(prefers-reduced-motion:no-preference) {
+  html:not([data-drift-paused]) .orrery { animation:atlas-zoom 1s cubic-bezier(.18,.72,.24,1) backwards; }
+  .orbit-track:not(:first-child) :is(.orbit-arm,.orbit-stop) {
+    animation:atlas-spin 72s linear var(--phase) infinite;
+  }
+  .orbit-track:not(:first-child) .orbit-stop { animation-direction:reverse; }
+  :is([data-drift-paused],.atlas[data-still=true],.orrery:has(a:is(:hover,:focus-visible,:active))) .orbit-track :is(.orbit-arm,.orbit-stop) {
+    animation-play-state:paused;
+  }
+}
+@media(max-height:650px) {
+  .orrery { width:min(86vw,calc(100dvh - 194px)); }
+  .orbit-stop b { display:none; }
+  .atlas { padding-block:4px; }
+  .atlas-key button { padding-block:5px; }
+}
+@media(max-width:550px) {
+  .orrery { width: min(86vw, 70dvh); }
+  .orbit-stop b { font-size:9px; }
+}
+
+[data-map-flight] :is(main,footer) { transition:none; opacity:0; }
+[data-drift-paused] .orbit-pause { display:none; }
+@media(prefers-reduced-motion:reduce) {
+  .console .orbit-pause { display:none; }
+  .orbit-arm { rotate:var(--angle,0deg); }
+  .orbit-stop { rotate:calc(-1 * var(--angle,0deg)); }
+}
+@media(max-height:500px) {
+  .orrery { width:min(78vw,calc(100dvh - 130px)); }
+  .orbit-stop { min-width:32px; min-height:32px; }
+}
+@media(max-width:550px) {
+  .console .keyguide span:only-child { display:block; margin:0; }
+}

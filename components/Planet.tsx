@@ -41,7 +41,7 @@ export default function Planet({ moon }: { moon?: Moon }) {
     function running() {
       return !disposed && visible && !document.hidden && !reduce.matches &&
         !root.hasAttribute("data-drift-paused") && !root.hasAttribute("data-travel") &&
-        !root.hasAttribute("data-horizon") &&
+        !root.hasAttribute("data-horizon") && !root.hasAttribute("data-map") &&
         canvas.parentElement?.style.visibility !== "hidden";
     }
 
@@ -105,7 +105,7 @@ export default function Planet({ moon }: { moon?: Moon }) {
     viewport.observe(sky ?? canvas);
     const pause = new MutationObserver(update);
     pause.observe(document.documentElement, {
-      attributeFilter: ["data-drift-paused", "data-travel", "data-horizon"],
+      attributeFilter: ["data-drift-paused", "data-travel", "data-horizon", "data-map"],
     });
     // A flight temporarily covers the destination with the same artwork.
     if (moon && canvas.parentElement) {

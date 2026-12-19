@@ -132,3 +132,31 @@ body:has(.console[open]) { overflow: hidden; }
   from { transform: translate(-8px, 0px) rotate(-14deg); }
   to { transform: translate(14px, -20px) rotate(7deg); }
 }
+
+.flyby {
+  position:fixed; z-index:-1; pointer-events:none;
+  width:clamp(30px,4vw,54px); left:-70px; top:42%; opacity:0;
+}
+@keyframes flyby {
+  0%,74% { transform:translate(0,0) rotate(-22deg); opacity:0; }
+  77%,97% { opacity:.62; }
+  100% { transform:translate(calc(100vw + 145px),-32vh) rotate(38deg); opacity:0; }
+}
+@keyframes rim-light {
+  0%,94%,100% { opacity:0; }
+  96% { opacity:.85; }
+}
+@media(prefers-reduced-motion:no-preference) {
+  .flyby { animation:flyby 127s -45s linear infinite; }
+  .sky .planet::after, .destination::after {
+    content:""; position:absolute; left:14.65%; top:14.65%; width:35%; aspect-ratio:1;
+    pointer-events:none; translate:-50% -50%; opacity:0;
+    background:radial-gradient(closest-side,#fff 0%,#fffa 8%,#fff3 32%,transparent);
+    animation:rim-light 79s -40s ease-in-out infinite;
+  }
+  .sky .planet::after { left:33.65%; top:26.64%; width:16%; }
+  html:is([data-drift-paused],[data-travel],[data-horizon],[data-map]) :is(.planet,.destination)::after,
+  html:is([data-drift-paused],[data-warp],[data-horizon]) .flyby {
+    animation-play-state:paused;
+  }
+}
