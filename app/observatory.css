@@ -914,6 +914,55 @@ article ul.text-xs {
 article button {
   min-height: 36px;
 }
+.work-details {
+  display: grid;
+  grid-template-rows: 1fr;
+}
+.work-details[inert] {
+  grid-template-rows: 0fr;
+  opacity: 0;
+}
+.work-details ul::before {
+  content: "";
+  position: absolute;
+  inset: 0 0 auto;
+  height: 1px;
+  background: color-mix(in srgb, var(--border) 60%, transparent);
+  transform-origin: left;
+}
+[aria-expanded="true"] .work-chevron { transform: rotate(180deg); }
+@media (prefers-reduced-motion: no-preference) {
+  html:not([data-drift-paused]) .work-chevron {
+    transition: transform 280ms cubic-bezier(.22,.8,.2,1);
+  }
+  html:not([data-drift-paused]) .work-details {
+    transition: grid-template-rows 360ms cubic-bezier(.22,.8,.2,1), opacity 150ms;
+  }
+  html:not([data-drift-paused]) .work-details[inert] {
+    transition-duration: 230ms, 140ms;
+  }
+  html:not([data-drift-paused]) .work-details ul::before {
+    transition: transform 280ms cubic-bezier(.22,.8,.2,1);
+  }
+  html:not([data-drift-paused]) .work-details li {
+    transition: opacity 190ms, transform 240ms ease-out;
+  }
+  html:not([data-drift-paused]) .work-details:not([inert]) li {
+    transition-delay: 45ms;
+  }
+  html:not([data-drift-paused]) .work-details:not([inert]) li:nth-child(2) {
+    transition-delay: 85ms;
+  }
+  html:not([data-drift-paused]) .work-details:not([inert]) li:nth-child(n+3) {
+    transition-delay: 125ms;
+  }
+  .work-details[inert] ul::before { transform: scaleX(0); }
+  .work-details[inert] li { opacity: 0; transform: translateY(-5px); }
+  @starting-style {
+    .work-details ul::before { transform: scaleX(0); }
+    .work-details li { opacity: 0; transform: translateY(-5px); }
+  }
+}
 article span.rounded-full,
 main .text-emerald-700 {
   color: var(--online);

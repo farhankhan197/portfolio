@@ -15,7 +15,9 @@ export default function ExperienceCard({
   index,
   isLast = false,
 }: ExperienceCardProps) {
-  const [isExpanded, setIsExpanded] = useState(false);
+  // Mount the highlights on first use, then keep them for smooth reversals.
+  const [details, setDetails] = useState<"initial" | "open" | "closed">("initial");
+  const isExpanded = details === "open";
   const isPresent = experience.duration.toLowerCase().includes("present");
   const isFirst = index === 0;
   const hasExternalUrl = Boolean(experience.url && experience.url !== "#");
@@ -116,29 +118,31 @@ export default function ExperienceCard({
                 {hasHighlights && (
                   <button
                     type="button"
-                    onClick={() => setIsExpanded((prev) => !prev)}
+                    onClick={() => setDetails(isExpanded ? "closed" : "open")}
                     aria-expanded={isExpanded}
+                    aria-controls={`work-details-${index}`}
+                    aria-label={`${isExpanded ? "Hide details" : "Details"} for ${experience.company}`}
                     className="inline-flex items-center gap-1 font-mono text-xs text-muted-foreground hover:text-foreground transition-colors cursor-pointer"
                   >
                     <span>{isExpanded ? "Hide details" : "Details"}</span>
-                    <ChevronDown
-                      className={`h-3.5 w-3.5 transition-transform duration-200 ${
-                        isExpanded ? "rotate-180" : ""
-                      }`}
-                    />
+                    <ChevronDown className="work-chevron h-3.5 w-3.5" />
                   </button>
                 )}
               </div>
             )}
 
-            {isExpanded && hasHighlights && (
-              <ul className="overflow-hidden mt-3 pt-3 border-t border-border/60 space-y-1.5 list-disc pl-4 text-sm text-muted-foreground">
-                {experience.highlights?.map((item) => (
-                  <li key={item} className="leading-relaxed">
-                    {item}
-                  </li>
-                ))}
-              </ul>
+            {hasHighlights && (
+              <div id={`work-details-${index}`} className="work-details" inert={!isExpanded}>
+                <div className="min-h-0 overflow-hidden">
+                  {details !== "initial" && (
+                    <ul className="relative mt-3 pt-3 space-y-1.5 list-disc pl-4 text-sm text-muted-foreground">
+                      {experience.highlights?.map(item => (
+                        <li key={item} className="leading-relaxed">{item}</li>
+                      ))}
+                    </ul>
+                  )}
+                </div>
+              </div>
             )}
           </div>
         </div>
