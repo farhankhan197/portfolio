@@ -1,5 +1,5 @@
 "use client";
-import { JSX, useState } from "react";
+import { JSX, useLayoutEffect, useRef, useState } from "react";
 import Planet from "@/components/Planet";
 import Footer from "@/components/Footer";
 import { skillCategories, workExperience, projects } from "@/lib/data";
@@ -11,6 +11,56 @@ const evidence = [
 function related(skill: string) {
   const tag = skill === "PostgreSQL" ? "Postgres" : skill;
   return evidence.filter(item => item.techStack?.includes(tag));
+}
+
+function SkillLinks({ name }: { name?: string }) {
+  const panel = useRef<HTMLDivElement>(null);
+  const [shown, setShown] = useState(name);
+
+  useLayoutEffect(() => {
+    if (!name && !shown) return;
+    const node = panel.current!;
+    const still = document.documentElement.hasAttribute("data-drift-paused") ||
+      matchMedia("(prefers-reduced-motion: reduce)").matches;
+    // Sample the in-flight height before swapping lists, even on rapid taps.
+    const from = node.getBoundingClientRect().height;
+    node.getAnimations().forEach(animation => animation.cancel());
+    if (name && name !== shown) {
+      node.style.height = from + "px";
+      setShown(name);
+      return;
+    }
+    node.style.height = "";
+    const to = name ? node.getBoundingClientRect().height : 0;
+    if (still || from === to) {
+      if (!name) setShown(undefined);
+      return;
+    }
+    const motion = node.animate(
+      [{ height: from + "px" }, { height: to + "px" }],
+      {
+        duration: name ? 360 : 230,
+        easing: "cubic-bezier(.22,.8,.2,1)",
+        fill: name ? "none" : "forwards",
+      },
+    );
+    if (!name) motion.onfinish = () => setShown(undefined);
+  }, [name, shown]);
+
+  return (
+    <div className="skill-panel" ref={panel} inert={!name} aria-live="polite">
+      {shown && (
+        <div key={shown} className="skill-links">
+          <strong>{shown}</strong>
+          {related(shown).map(item => (
+            <a key={item.detail + item.title} href={item.url} target="_blank" rel="noopener noreferrer">
+              <small>{item.detail}</small>{item.title} ↗
+            </a>
+          ))}
+        </div>
+      )}
+    </div>
+  );
 }
 
 export default function SkillsView(): JSX.Element {
@@ -44,26 +94,19 @@ export default function SkillsView(): JSX.Element {
               <h2 className="text-lg font-bold tracking-tight mb-4">
                 {skill.category}
               </h2>
-              <div className="flex flex-wrap gap-2">
-                {skill.list.map(item => {
-                  const active = selected?.category === skill.category && selected.name === item;
-                  return related(item).length ? (
-                    <button key={item} aria-expanded={active} className="skill-chip"
-                      onClick={() => setSelected(active ? undefined : {category:skill.category, name:item})}>
-                      {item}
-                    </button>
-                  ) : <span key={item} className="skill-chip">{item}</span>;
-                })}
-                {selected?.category === skill.category && (
-                  <div className="skill-links" aria-live="polite">
-                    <strong>{selected.name}</strong>
-                    {related(selected.name).map(item => (
-                      <a key={item.detail + item.title} href={item.url} target="_blank" rel="noopener noreferrer">
-                        <small>{item.detail}</small>{item.title} ↗
-                      </a>
-                    ))}
-                  </div>
-                )}
+              <div className="min-w-0">
+                <div className="flex flex-wrap gap-2">
+                  {skill.list.map(item => {
+                    const active = selected?.category === skill.category && selected.name === item;
+                    return related(item).length ? (
+                      <button key={item} aria-expanded={active} className="skill-chip"
+                        onClick={() => setSelected(active ? undefined : {category:skill.category, name:item})}>
+                        {item}
+                      </button>
+                    ) : <span key={item} className="skill-chip">{item}</span>;
+                  })}
+                </div>
+                <SkillLinks name={selected?.category === skill.category ? selected.name : undefined} />
               </div>
             </section>
           ))}

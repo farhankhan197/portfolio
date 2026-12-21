@@ -15,7 +15,8 @@ button.skill-chip[aria-expanded=true]::after { content:"−"; }
 button.skill-chip:hover,button.skill-chip[aria-expanded=true] {
   color:var(--background); background:var(--foreground);
 }
-.skill-links { flex-basis:100%; padding-top:12px; }
+.skill-panel { overflow:clip; }
+.skill-links { padding-top:20px; }
 .skill-links strong { font:13px var(--font-geist-mono); }
 .skill-links a {
   display:block;
@@ -37,3 +38,35 @@ button.skill-chip:hover,button.skill-chip[aria-expanded=true] {
 }
 .skill-links small { display:block; color:var(--muted-foreground); font:11px var(--font-geist-mono); }
 .skill-links a:hover { text-decoration:underline; }
+
+@keyframes skill-reveal {
+  from { opacity:0; transform:translateY(-5px); }
+}
+@keyframes skill-branch {
+  from { clip-path:inset(0 100% 100% 0); }
+  65% { clip-path:inset(0 94% 0 0); }
+  to { clip-path:inset(0); }
+}
+@media (prefers-reduced-motion:no-preference) {
+  html:not([data-drift-paused]) .skill-chip {
+    transition:background-color 170ms,color 170ms,border-color 170ms;
+  }
+  html:not([data-drift-paused]) button.skill-chip::after {
+    transition:transform 230ms ease-out;
+  }
+  button.skill-chip[aria-expanded=true]::after { transform:rotate(180deg); }
+  html:not([data-drift-paused]) .skill-links {
+    animation:skill-reveal 240ms ease-out backwards;
+    transition:opacity 140ms;
+  }
+  .skill-panel[inert] .skill-links { opacity:0; }
+  html:not([data-drift-paused]) .skill-links a {
+    animation:skill-reveal 240ms ease-out var(--delay,55ms) backwards;
+  }
+  .skill-links a:nth-of-type(2) { --delay:90ms; }
+  .skill-links a:nth-of-type(3) { --delay:125ms; }
+  .skill-links a:nth-of-type(n+4) { --delay:160ms; }
+  html:not([data-drift-paused]) .skill-links a::before {
+    animation:skill-branch 220ms ease-out var(--delay,55ms) backwards;
+  }
+}
