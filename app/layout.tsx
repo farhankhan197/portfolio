@@ -3,7 +3,6 @@ import localFont from "next/font/local";
 import "./globals.css";
 import "./observatory.css";
 import "./details.css";
-import "@/components/views/skills.css";
 import { ThemeProvider } from "@/components/theme-provider";
 import StarfieldBackground from "@/components/StarField";
 import Navbar from "@/components/Navbar";
@@ -39,7 +38,7 @@ export const metadata: Metadata = {
   },
   icons: {
     icon: [
-      { url: "/favicon-32x32.png", type: "image/png", sizes: "32x32" },
+      { url: "/android-chrome-192x192.png", type: "image/png", sizes: "192x192" },
       { url: "/favicon.svg", type: "image/svg+xml", sizes: "any" },
     ],
     apple: { url: "/apple-touch-icon.png", sizes: "180x180" },

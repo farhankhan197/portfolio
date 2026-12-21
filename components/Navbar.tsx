@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { Menu, Pause, Play, Terminal, X } from "lucide-react";
+import { Pause, Play, Terminal } from "lucide-react";
 import { ModeToggle } from "@/components/ModeToggle";
 import { visit, worlds } from "@/lib/orbits";
 import { navItems } from "@/lib/data";
@@ -19,10 +19,6 @@ export default function Navbar() {
   const [open, setOpen] = useState(false);
   const toggle = useRef<HTMLButtonElement>(null);
   const [paused, setPaused] = useState(false);
-
-  useEffect(() => {
-    setPaused(document.documentElement.hasAttribute("data-drift-paused"));
-  }, []);
 
   useEffect(() => {
     setOpen(false);
@@ -96,13 +92,18 @@ export default function Navbar() {
           <ModeToggle />
           <button
             ref={toggle}
-            className="md:hidden"
+            className="menu-toggle md:hidden"
             aria-expanded={open}
             aria-controls="pages"
             aria-label={open ? "Close menu" : "Open menu"}
             onClick={() => setOpen(!open)}
           >
-            {open ? <X /> : <Menu />}
+            <svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"
+              stroke="currentColor" strokeWidth="2" strokeLinecap="round">
+              <path d="M4 6h16" />
+              <path d="M4 12h16" />
+              <path d="M4 18h16" />
+            </svg>
           </button>
         </div>
         <nav id="pages" data-open={open}>

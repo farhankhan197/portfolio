@@ -1050,6 +1050,11 @@ form input,
 form textarea {
   border-color: var(--muted-foreground);
 }
+/* The homepage footer is several screens below the initial viewport. */
+.home + footer {
+  content-visibility: auto;
+  contain-intrinsic-block-size: auto 150px;
+}
 footer {
   box-shadow: none;
   padding-bottom: 76px;
@@ -1107,10 +1112,70 @@ footer a {
     padding: 10px 10%;
     border-block: 1px solid var(--border);
     font-size: 17px;
+    max-height: calc(100dvh - var(--mast-height));
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    gap: 0;
   }
   #pages[data-open="true"] {
     display: grid;
-    gap: 0;
+  }
+  #pages[data-open="false"] {
+    pointer-events: none;
+    interactivity: inert;
+  }
+  .menu-toggle path {
+    transform-origin: center;
+  }
+  .menu-toggle[aria-expanded="true"] path:first-child {
+    transform: rotate(45deg) translateY(6px);
+  }
+  .menu-toggle[aria-expanded="true"] path:nth-child(2) {
+    transform: scaleX(0);
+  }
+  .menu-toggle[aria-expanded="true"] path:last-child {
+    transform: rotate(-45deg) translateY(-6px);
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    html:not([data-drift-paused]) .menu-toggle path {
+      transition: transform 240ms cubic-bezier(.22, 1, .36, 1);
+    }
+    /* Keep the panel out of layout and the tab order between visits. */
+    @supports (transition-behavior: allow-discrete) {
+      html:not([data-drift-paused]) #pages {
+        transition: clip-path 210ms ease-in-out, display 210ms allow-discrete;
+        clip-path: inset(0 0 100%);
+      }
+      html:not([data-drift-paused]) #pages[data-open="true"] {
+        clip-path: inset(0);
+        transition-duration: 360ms;
+        transition-timing-function: cubic-bezier(.22, 1, .36, 1);
+      }
+      html:not([data-drift-paused]) #pages a {
+        opacity: 0;
+        transform: translateY(-7px);
+        transition: opacity 135ms ease-in, transform 180ms ease-in;
+      }
+      #pages a:nth-child(2) { --step: 1; }
+      #pages a:nth-child(3) { --step: 2; }
+      #pages a:nth-child(4) { --step: 3; }
+      #pages a:nth-child(5) { --step: 4; }
+      html:not([data-drift-paused]) #pages[data-open="true"] a {
+        opacity: 1;
+        transform: none;
+        transition: opacity 180ms ease-out, transform 235ms cubic-bezier(.22, 1, .36, 1);
+        transition-delay: calc(var(--step, 0) * 30ms);
+      }
+      @starting-style {
+        html:not([data-drift-paused]) #pages[data-open="true"] {
+          clip-path: inset(0 0 100%);
+        }
+        html:not([data-drift-paused]) #pages[data-open="true"] a {
+          opacity: 0;
+          transform: translateY(-7px);
+        }
+      }
+    }
   }
   main {
     margin-top: 78px;
