@@ -1,5 +1,5 @@
 "use client";
-import { JSX, useLayoutEffect, useRef } from "react";
+import { JSX, Suspense, useLayoutEffect, useRef } from "react";
 import Planet from "@/components/Planet";
 import AfterWarp from "@/components/AfterWarp";
 import Footer from "@/components/Footer";
@@ -47,18 +47,25 @@ export default function ProjectsView(): JSX.Element {
         </div>
 
         <div className="grid grid-cols-1 gap-6">
+          {/* Hydrate each server-rendered card independently of the page controls. */}
           {projects.slice(0, 3).map((project, index) => (
-            <ProjectCard key={project.title} project={project} index={index} />
+            <Suspense key={project.title} fallback={null}>
+              <ProjectCard project={project} index={index} priority={index === 0} />
+            </Suspense>
           ))}
           <AfterWarp>
             {projects.slice(3).map((project, index) => (
-              <ProjectCard key={project.title} project={project} index={index + 3} />
+              <Suspense key={project.title} fallback={null}>
+                <ProjectCard project={project} index={index + 3} />
+              </Suspense>
             ))}
           </AfterWarp>
         </div>
       </main>
 
-      <Footer />
+      <Suspense fallback={null}>
+        <Footer />
+      </Suspense>
     </div>
   );
 }

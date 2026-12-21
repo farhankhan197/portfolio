@@ -293,8 +293,14 @@ export default function StarField() {
       if (destination) return;
       clearTimeout(timer);
       flight?.cancel();
+      // Map stops and direct moon clicks supply their own body. For other
+      // home links, depart from the matching moon's current orbital position.
       const source = link.querySelector<HTMLElement>(".satellite") ??
-        (link.pathname === "/" ? document.querySelector<HTMLElement>(".destination") : null);
+        (link.pathname === "/"
+          ? document.querySelector<HTMLElement>(".destination")
+          : location.pathname === "/"
+            ? document.querySelector<HTMLElement>(`.sky .moon[href="${link.pathname}"] .satellite`)
+            : null);
       if (source && typeof source.animate === "function") {
         flight = launchMoon(source, travelMs, () => { flight = undefined; });
       }
@@ -320,7 +326,7 @@ export default function StarField() {
       if (
         e.target !== trigger &&
         (e.target as Element).closest(
-          "a, input, textarea, button:not(.warp), label, dialog",
+          "a, input, textarea, summary, button:not(.warp), label, dialog",
         )
       )
         return;

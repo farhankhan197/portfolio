@@ -48,7 +48,7 @@ body {
 /* Defer distant cards until the browser approaches them on scroll. */
 @supports (content-visibility: auto) {
   .home > section:not(.hero),
-  .projects > .grid > *,
+  .projects > .grid > :nth-child(n + 3),
   .skills .inventory > section {
     content-visibility: auto;
     contain-intrinsic-block-size: auto 360px;
@@ -696,6 +696,22 @@ span[data-world="Callisto"] {
   aspect-ratio: 1;
   top: var(--globe-top);
   right: 4%;
+  /* Keep the crisp limb. Draw the 28px halo with sampled alpha stops
+     so the first frame needs no offscreen blur pass. */
+  box-shadow: 0 0 0 1px #8884;
+}
+.destination::before {
+  content: "";
+  position: absolute;
+  inset: -42px;
+  z-index: -1;
+  pointer-events: none;
+  background: radial-gradient(circle closest-side,
+    #8888880f calc(100% - 42px),
+    #88888809 calc(100% - 35px),
+    #88888804 calc(100% - 28px),
+    #88888802 calc(100% - 21px),
+    #88888800 calc(100% - 10px));
 }
 .destination .planet-surface {
   /* Pixels beyond the limb are already transparent in the surface texture. */
@@ -753,13 +769,12 @@ span[data-world="Callisto"] {
     animation: identify 450ms ease-out 650ms backwards;
   }
   html:not([data-drift-paused]) .wordmark {
-    /* The two rows contain the light and dark 105deg gradients. */
+    /* Match the solid ends of both signal rows during the initial delay. */
     color: transparent;
     background-color: var(--muted-foreground);
-    background-image: url("./signal.webp");
+    background-clip: text;
     background-position: 100% 0;
     background-size: 300% 200%;
-    background-clip: text;
     will-change: transform;
     animation: signal-wave 4s ease-in-out 1.4s infinite;
   }
@@ -774,6 +789,8 @@ span[data-world="Callisto"] {
   from { opacity: 0; }
 }
 @keyframes signal-wave {
+  /* The texture is only needed once the first pulse starts. */
+  0%, 100% { background-image: url("./signal.webp"); }
   0% { background-position-x: 100%; }
   70%, 100% { background-position-x: 0%; }
 }
@@ -983,6 +1000,82 @@ article[data-project] a.text-lg {
   font-size: 28px;
   letter-spacing: -0.04em;
 }
+.project-links,
+.project-links a,
+.case-study summary {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  font: 12px var(--font-geist-mono);
+}
+.project-links a {
+  min-height: 36px;
+  padding-inline: 10px;
+  color: var(--muted-foreground);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  background: var(--muted);
+}
+.project-links a:hover {
+  color: var(--foreground);
+  border-color: var(--muted-foreground);
+}
+.case-study summary {
+  width: fit-content;
+  min-height: 44px;
+  margin-top: 6px;
+  cursor: pointer;
+  list-style: none;
+  font-size: 13px;
+}
+.case-study summary::-webkit-details-marker { display: none; }
+.case-study[open] summary svg { transform: rotate(180deg); }
+.case-study dl {
+  border-left: 1px solid var(--border);
+  padding: 4px 0 4px 18px;
+  margin: 4px 0 12px 2px;
+}
+.case-study dt {
+  position: relative;
+  font: 12px var(--font-geist-mono);
+}
+.case-study dt::before {
+  content: "";
+  position: absolute;
+  left: -21px;
+  top: 0.45em;
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: var(--signal);
+}
+.case-study dd {
+  color: var(--muted-foreground);
+  font-size: 14px;
+  line-height: 1.6;
+  margin-top: 4px;
+}
+.case-study dd + dt { margin-top: 16px; }
+@media (min-width: 768px) {
+  article[data-study] { align-items: flex-start; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  html:not([data-drift-paused]) .case-study summary svg {
+    transition: transform 220ms ease-out;
+  }
+  html:not([data-drift-paused]) .case-study::details-content {
+    interpolate-size: allow-keywords;
+    overflow: clip;
+    height: 0;
+    opacity: 0;
+    transition: height 300ms cubic-bezier(.22, 1, .36, 1), opacity 180ms,
+      content-visibility 300ms allow-discrete;
+  }
+  html:not([data-drift-paused]) .case-study[open]::details-content {
+    height: auto;
+    opacity: 1;
+  }
+}
 .preview {
   width: 44%;
   position: relative;
@@ -996,7 +1089,16 @@ article[data-project] a.text-lg {
 }
 .projects .preview {
   isolation: isolate;
-  will-change: transform;
+}
+/* Keep the two above-the-fold screenshots independent of text repaints.
+   Matching the inner radius preserves image sampling at the rounded edge.
+   Fractional display scaling can soften text on a separate layer. */
+@media (min-width: 768px) and (resolution: 1dppx),
+       (min-width: 768px) and (resolution: 2dppx) {
+  .projects article:nth-child(-n + 2) .preview img {
+    border-radius: 9px;
+    will-change: transform;
+  }
 }
 .preview:is(:focus-visible, :active) img,
 :where(main:not([data-await-pointer])) .preview:hover img {
@@ -1050,8 +1152,8 @@ form input,
 form textarea {
   border-color: var(--muted-foreground);
 }
-/* The homepage footer is several screens below the initial viewport. */
-.home + footer {
+/* Both lists place the footer several screens below the first viewport. */
+:is(.home, .projects) + footer {
   content-visibility: auto;
   contain-intrinsic-block-size: auto 150px;
 }

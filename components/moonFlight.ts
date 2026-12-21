@@ -20,10 +20,13 @@ export function launchMoon(source: HTMLElement, duration: number, onEnd: () => v
     scale: String(diameter / size),
   });
   const at = (r: DOMRect) => centered(r.x + r.width / 2, r.y + r.height / 2, r.width);
-  // A return from the footer may start many screens above the viewport.
-  const departure = returning && start.bottom < 0
-    ? centered(start.x + start.width / 2, -start.width / 2, start.width)
-    : at(start);
+  // Footer links can launch a moon several screens away. Keep its
+  // horizontal position and enter at the nearest edge of the viewport.
+  const departure = centered(
+    start.x + start.width / 2,
+    Math.max(-start.width / 2, Math.min(height + start.width / 2, start.y + start.height / 2)),
+    start.width,
+  );
   const approach = centered(width / 2, height * 0.48,
     Math.min(width * 0.7, height * 0.54, 420));
   // Move the existing texture out of the fading page after all layout reads.
