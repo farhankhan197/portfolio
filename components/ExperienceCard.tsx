@@ -15,9 +15,7 @@ export default function ExperienceCard({
   index,
   isLast = false,
 }: ExperienceCardProps) {
-  // Mount the highlights on first use, then keep them for smooth reversals.
-  const [details, setDetails] = useState<"initial" | "open" | "closed">("initial");
-  const isExpanded = details === "open";
+  const [isExpanded, setIsExpanded] = useState(false);
   const isPresent = experience.duration.toLowerCase().includes("present");
   const isFirst = index === 0;
   const hasExternalUrl = Boolean(experience.url && experience.url !== "#");
@@ -58,15 +56,17 @@ export default function ExperienceCard({
           <div className="flex-1 min-w-0">
             <div className="flex flex-wrap items-center justify-between gap-2">
               {hasExternalUrl ? (
-                <a
-                  href={experience.url}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="inline-flex items-center gap-1 text-base font-semibold text-foreground/90 transition-colors duration-200 group-hover:text-foreground hover:underline"
-                >
-                  <span>{experience.company}</span>
-                  <ArrowUpRight className="h-3.5 w-3.5 text-muted-foreground transition-colors duration-200 group-hover:text-foreground" />
-                </a>
+                <h3 className="flex">
+                  <a
+                    href={experience.url}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex items-center gap-1 text-base font-semibold text-foreground/90 transition-colors duration-200 group-hover:text-foreground hover:underline"
+                  >
+                    <span>{experience.company}</span>
+                    <ArrowUpRight className="h-3.5 w-3.5 text-muted-foreground transition-colors duration-200 group-hover:text-foreground" />
+                  </a>
+                </h3>
               ) : (
                 <h3 className="text-base font-semibold text-foreground/90 transition-colors duration-200 group-hover:text-foreground">
                   {experience.company}
@@ -118,7 +118,7 @@ export default function ExperienceCard({
                 {hasHighlights && (
                   <button
                     type="button"
-                    onClick={() => setDetails(isExpanded ? "closed" : "open")}
+                    onClick={() => setIsExpanded(value => !value)}
                     aria-expanded={isExpanded}
                     aria-controls={`work-details-${index}`}
                     aria-label={`${isExpanded ? "Hide details" : "Details"} for ${experience.company}`}
@@ -134,13 +134,11 @@ export default function ExperienceCard({
             {hasHighlights && (
               <div id={`work-details-${index}`} className="work-details" inert={!isExpanded}>
                 <div className="min-h-0 overflow-hidden">
-                  {details !== "initial" && (
-                    <ul className="relative mt-3 pt-3 space-y-1.5 list-disc pl-4 text-sm text-muted-foreground">
-                      {experience.highlights?.map(item => (
-                        <li key={item} className="leading-relaxed">{item}</li>
-                      ))}
-                    </ul>
-                  )}
+                  <ul className="relative mt-3 pt-3 space-y-1.5 list-disc pl-4 text-sm text-muted-foreground">
+                    {experience.highlights?.map(item => (
+                      <li key={item} className="leading-relaxed">{item}</li>
+                    ))}
+                  </ul>
                 </div>
               </div>
             )}

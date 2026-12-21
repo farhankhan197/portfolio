@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <rect x="1" y="1" width="62" height="62" rx="15" fill="#090909" stroke="#585858" stroke-width="2"/>
+  <ellipse cx="32" cy="32" rx="30" ry="9" transform="rotate(-40 32 32)" fill="none" stroke="#fff" stroke-width="3.5"/>
+  <path d="M32 5C35 25 39 29 58 32C39 35 35 39 32 59C29 39 25 35 6 32C25 29 29 25 32 5Z" fill="#fff" stroke="#090909" stroke-width="5" paint-order="stroke"/>
+</svg>

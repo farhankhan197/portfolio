@@ -190,6 +190,7 @@ function HomeSections() {
             <div className="grid grid-cols-1 gap-6">
               {projects.slice(0, 4).map((project, index) => (
                 <ProjectCard
+                  heading="h3"
                   key={project.title}
                   project={project}
                   index={index}

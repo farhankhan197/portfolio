@@ -1,15 +1,14 @@
-import type { Metadata } from "next";
 import HomeView from "@/components/views/HomeView";
+import { pageMetadata } from "@/lib/seo";
+import PageSchema from "@/components/PageSchema";
 
-export const metadata: Metadata = {
-  alternates: {
-    canonical: "/",
-  },
-  openGraph: {
-    url: "https://farhankhan.site",
-  },
-};
+export const metadata = pageMetadata("/");
 
 export default function HomePage() {
-  return <HomeView />;
+  return (
+    <>
+      <PageSchema path="/" />
+      <HomeView />
+    </>
+  );
 }

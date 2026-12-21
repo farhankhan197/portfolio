@@ -7,9 +7,10 @@ import { Project } from "@/lib/types";
 interface ProjectCardProps {
   project: Project;
   index: number;
+  heading?: "h2" | "h3";
 }
 
-export default function ProjectCard({ project, index }: ProjectCardProps) {
+export default function ProjectCard({ project, index, heading: Heading = "h2" }: ProjectCardProps) {
   return (
     <article
       data-project={index}
@@ -32,15 +33,17 @@ export default function ProjectCard({ project, index }: ProjectCardProps) {
       <div className="flex flex-1 flex-col justify-between p-5 sm:p-6">
         <div>
           <div className="flex flex-wrap items-center justify-between gap-2">
-            <a
-              href={project.url}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="inline-flex items-center gap-1.5 text-lg font-semibold text-foreground/90 transition-colors duration-200 group-hover:text-foreground hover:underline"
-            >
-              <span>{project.title}</span>
-              <ArrowUpRight className="h-4 w-4 text-muted-foreground transition-colors duration-200 group-hover:text-foreground" />
-            </a>
+            <Heading className="flex">
+              <a
+                href={project.url}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center gap-1.5 text-lg font-semibold text-foreground/90 transition-colors duration-200 group-hover:text-foreground hover:underline"
+              >
+                <span>{project.title}</span>
+                <ArrowUpRight className="h-4 w-4 text-muted-foreground transition-colors duration-200 group-hover:text-foreground" />
+              </a>
+            </Heading>
 
             {project.githubUrl && (
               <a

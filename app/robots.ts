@@ -1,3 +1,4 @@
+import { origin } from "@/lib/seo";
 import type { MetadataRoute } from "next";
 
 export default function robots(): MetadataRoute.Robots {
@@ -7,7 +8,7 @@ export default function robots(): MetadataRoute.Robots {
       allow: "/",
       disallow: ["/api/"],
     },
-    host: "https://farhankhan.site",
-    sitemap: "https://farhankhan.site/sitemap.xml",
+    host: origin,
+    sitemap: origin + "/sitemap.xml",
   };
 }

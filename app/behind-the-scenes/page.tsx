@@ -4,6 +4,7 @@ import "./notes.css";
 
 export const metadata = {
   title: "Behind the scenes | Starfield",
+  alternates: { canonical: "/behind-the-scenes" },
   robots: { index: false },
 };
 
