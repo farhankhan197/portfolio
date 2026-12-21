@@ -124,3 +124,10 @@
     @apply bg-background text-foreground;
   }
 }
+
+[data-changing-theme],
+[data-changing-theme] *,
+[data-changing-theme] *::before,
+[data-changing-theme] *::after {
+  transition: none !important;
+}

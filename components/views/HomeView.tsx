@@ -139,7 +139,9 @@ export default function HomeView(): JSX.Element {
         </AfterWarp>
       </main>
 
-      <Footer />
+      <Suspense fallback={null}>
+        <Footer />
+      </Suspense>
     </div>
   );
 }

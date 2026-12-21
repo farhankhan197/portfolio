@@ -4,7 +4,7 @@ import { startTransition, useEffect, useRef, useState } from "react";
 import { usePathname, useRouter } from "next/navigation";
 import { navItems } from "@/lib/data";
 import { ChevronsRight } from "lucide-react";
-import { createSky } from "./starRenderer";
+import type { createSky } from "./starRenderer";
 import { launchMoon } from "./moonFlight";
 import dynamic from "next/dynamic";
 import type { SkyState } from "./starRenderer";
@@ -198,9 +198,16 @@ export default function StarField() {
       if (worker) worker.postMessage({ state: state(), burst });
       else local?.update(state(), burst);
     }
-    function fallback() {
-      worker?.terminate();
-      worker = undefined;
+    let disposed = false;
+    async function fallback() {
+      if (worker) {
+        worker.onerror = null;
+        worker.terminate();
+        worker = undefined;
+      }
+      // The worker already bundles the renderer on modern browsers.
+      const { createSky } = await import("./starRenderer");
+      if (disposed) return;
       local = createSky(mount());
       sync();
     }
@@ -361,6 +368,7 @@ export default function StarField() {
     document.addEventListener("visibilitychange", resetMotion);
     reduce.addEventListener("change", resetMotion);
     return () => {
+      disposed = true;
       arrive.current = null;
       updateSky.current = null;
       window.removeEventListener("meteor", shoot);

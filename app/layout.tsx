@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { GeistSans } from "geist/font/sans";
+import localFont from "next/font/local";
 import "./globals.css";
 import "./observatory.css";
 import "./details.css";
@@ -8,6 +8,14 @@ import { ThemeProvider } from "@/components/theme-provider";
 import StarfieldBackground from "@/components/StarField";
 import Navbar from "@/components/Navbar";
 import { origin as siteUrl, pages } from "@/lib/seo";
+
+// Latin and portfolio symbols from Geist Variable, retaining the full weight axis.
+const GeistSans = localFont({
+  src: "./fonts/geist-latin.woff2",
+  variable: "--font-geist-sans",
+  weight: "100 900",
+  display: "swap",
+});
 
 const defaultDescription = pages["/"].description;
 
@@ -80,7 +88,6 @@ export default function RootLayout({
         <ThemeProvider
           attribute="class"
           defaultTheme="dark"
-          disableTransitionOnChange
         >
           <StarfieldBackground />
           <Navbar />
