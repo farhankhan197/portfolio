@@ -16,6 +16,7 @@ import ExperienceCard from "@/components/ExperienceCard";
 import ProjectCard from "@/components/ProjectCard";
 import {
   skills,
+  featuredProjects,
   projects,
   workExperience,
   education,
@@ -190,7 +191,7 @@ function HomeSections() {
               </Link>
             </div>
             <div className="grid grid-cols-1 gap-6">
-              {projects.slice(0, 4).map((project, index) => (
+              {featuredProjects.map((project, index) => (
                 <ProjectCard
                   heading="h3"
                   key={project.title}

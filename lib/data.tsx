@@ -39,7 +39,7 @@ export const skills: Skill[] = [
   { name: "Web Design", iconName: "webdesign" },
 ];
 
-export const projects: Project[] = [
+export const featuredProjects: Project[] = [
   {
     title: "Ghost",
     description: "AI source attribution and final PR diff enforcement for open source projects.",
@@ -84,6 +84,69 @@ export const projects: Project[] = [
     highlights: [
       "Custom CMS workflow and responsive Next.js architecture for easy content updates",
       "Technical SEO optimization improving search indexing and client visibility",
+    ],
+  },
+  {
+    title: "ScamShield",
+    description: "Practice spotting scams in simulated calls and chats, from suspicious courier links to requests for payment.",
+    url: "https://scamshield.farhankhan.site",
+    githubUrl: "https://github.com/farhankhan197/scamshield",
+    image: "/images/scamshield.webp",
+    techStack: ["React Native", "Expo", "TypeScript"],
+    highlights: [
+      "Play through scenarios in English, Hindi or Tamil",
+      "Masks sensitive input and includes validation tests for 42 scenarios",
+    ],
+  },
+  {
+    title: "Ergosphere",
+    description: "An interactive black hole that turns movement into sound. Drag across the particle field or tilt your phone to reshape the audio.",
+    url: "https://ergosphere.vercel.app",
+    githubUrl: "https://github.com/farhankhan197/ergosphere",
+    image: "/images/ergosphere.webp",
+    techStack: ["Next.js", "TypeScript", "Web Audio API"],
+    highlights: [
+      "Maps distance from the center to audio distortion in real time",
+      "Load your own audio file to hear how the same movements affect different tracks",
+    ],
+  },
+];
+
+export const projects: Project[] = [
+  ...featuredProjects,
+  {
+    title: "Mausam",
+    description: "Compare forecasts across cities and check the weather for upcoming Google Calendar events.",
+    url: "https://mausam.farhankhan.site",
+    githubUrl: "https://github.com/farhankhan197/trao-assignment-weather-app",
+    image: "/images/mausam.webp",
+    techStack: ["TypeScript", "Google Calendar API", "OpenWeatherMap"],
+    highlights: [
+      "Resolves event locations to coordinates for local forecasts",
+      "Includes an AI assistant for weather questions",
+    ],
+  },
+  {
+    title: "Arrival",
+    description: "A single schedule for competitive programming contests on LeetCode, AtCoder and Codeforces.",
+    url: "https://arrival.farhankhan.site",
+    githubUrl: "https://github.com/farhankhan197/arrival",
+    image: "/images/arrival.webp",
+    techStack: ["Next.js", "TypeScript", "Postgres", "Drizzle ORM"],
+    highlights: [
+      "Fetches all three schedules in parallel and normalizes contest times before storing them",
+      "Search by contest name or filter by platform",
+    ],
+  },
+  {
+    title: "Fading Thoughts",
+    description: "A writing space where words dissolve into embers after 15 seconds. Rescue thoughts you want to revisit or let them fade.",
+    url: "https://github.com/farhankhan197/fadingthoughts",
+    image: "/images/fading-thoughts.webp",
+    techStack: ["React", "Framer Motion", "IndexedDB"],
+    highlights: [
+      "Writing prompts help you start a new entry",
+      "Rescued thoughts stay in the browser’s local database",
     ],
   },
   {

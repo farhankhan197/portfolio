@@ -14,6 +14,8 @@ interface ProjectCardProps {
 
 export default function ProjectCard({ project, index, priority = false, heading: Heading = "h2" }: ProjectCardProps) {
   const study = projectStudies[project.title];
+  const repoOnly = project.url.startsWith("https://github.com/");
+  const repo = repoOnly ? project.url : project.githubUrl;
   const linkLabel = study?.demo ? "Live demo" : "Visit site";
   return (
     <article
@@ -60,18 +62,20 @@ export default function ProjectCard({ project, index, priority = false, heading:
             </Heading>
 
             <div className="project-links">
-              <a
-                href={project.url}
-                target="_blank"
-                rel="noopener noreferrer"
-                aria-label={`${linkLabel} — ${project.title}`}
-              >
-                {linkLabel}
-                <ArrowUpRight size={14} aria-hidden />
-              </a>
-              {project.githubUrl && (
+              {!repoOnly && (
                 <a
-                  href={project.githubUrl}
+                  href={project.url}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  aria-label={`${linkLabel} — ${project.title}`}
+                >
+                  {linkLabel}
+                  <ArrowUpRight size={14} aria-hidden />
+                </a>
+              )}
+              {repo && (
+                <a
+                  href={repo}
                   target="_blank"
                   rel="noopener noreferrer"
                   aria-label={`Repo — ${project.title} GitHub repository`}
