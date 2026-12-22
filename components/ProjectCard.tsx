@@ -26,6 +26,11 @@ export default function ProjectCard({ project, index, priority = false, heading:
         target="_blank"
         rel="noopener noreferrer"
         className="preview"
+        onPointerDown={event => {
+          if (event.pointerType === "touch") event.currentTarget.setAttribute("data-pressed", "");
+        }}
+        onPointerUp={event => event.currentTarget.removeAttribute("data-pressed")}
+        onPointerCancel={event => event.currentTarget.removeAttribute("data-pressed")}
       >
         <Image
           src={project.image}
@@ -36,6 +41,9 @@ export default function ProjectCard({ project, index, priority = false, heading:
           sizes="(max-width: 767px) 88vw, (max-width: 1318px) 39vw, 511px"
           className="object-cover"
         />
+        <span className="preview-orbit" aria-hidden="true">
+          <ArrowUpRight size={19} />
+        </span>
       </a>
       <div className="flex flex-1 flex-col justify-between p-5 sm:p-6">
         <div>
